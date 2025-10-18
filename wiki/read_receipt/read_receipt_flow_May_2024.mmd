@@ -1,0 +1,36 @@
+sequenceDiagram
+    participant dispatchService as Dispatch Service
+    participant update_read_receipt_go_channel as Update Read Receipt Channel
+    participant redis as Redis
+    participant firestore as Firestore
+    participant group_members as Group Members
+
+    rect rgb(238, 238, 255)
+    note over dispatchService, group_members: Processing Each Message in Channel
+        dispatchService->>update_read_receipt_go_channel: Sends READ dispatch
+        dispatchService->>update_read_receipt_go_channel: Sends ACK dispatch
+        loop For Each Message
+            update_read_receipt_go_channel->>redis: Get current delivery status
+            alt Status NOT found in Redis
+                redis->>firestore: Fallback query
+            end
+            alt Current status is NOT READ
+                update_read_receipt_go_channel->>redis: Get read receipt
+                alt Read receipt NOT found in Redis
+                    redis->>firestore: Fallback query
+                end
+                update_read_receipt_go_channel->>redis: Repopulate delivered/read count
+                alt If message is edited (not READ) or deleted
+                    redis->>update_read_receipt_go_channel: Skip to next message
+                else If new status is READ
+                    redis->>firestore: Update status
+                    redis->>group_members: Notify all group members
+                else If new status is DELIVERED
+                    redis->>firestore: Update status
+                    redis->>group_members: Notify all group members
+                end
+            else If current status is READ
+                redis->>update_read_receipt_go_channel: Skip to next message
+            end
+        end
+    end

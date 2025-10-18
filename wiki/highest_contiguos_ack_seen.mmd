@@ -1,0 +1,52 @@
+Group #001 has members:
+- user A
+- user B
+- user C
+
+highest contiguos received sequence number ( hcReceived )
+highest contiguos seen sequence number ( hcSeen )
+
+A send a message #001 ( sequence number is 1 ) to a Group 
+
+B send an Ack to server for message #001  ( including hcReceived = 1 )
+- server current value of hcReceived is 0
+- server update hcReceived of B to 1
+- server update hcReceived of Group to 1
+
+B send an Seen to server for message #001 ( including hcSeen = 1 )
+- server current value of hcSeen is 0
+- server update hcSeen of B to 1
+- server update hcSeen of Group to 1
+
+C send an Ack to server for message #001 ( including hcReceived = 1 )
+- server current value of hcReceived is 1
+- server update hcReceived of C to 1
+
+
+====
+When User create a message
+  - Backend make that sequence number as Group-level hcReceived
+
+When User send an ack dispatch, extend the payload to include the hcReceived
+  - Backend update hcReceived of that profile in Group sub-collection named MemberReadStatuses
+
+  - Backend will compare client's hcReceived with current Group-level value of hcReceived
+    - If client's hcReceived < Group-level hcReceived:
+      - get message have sequence number in range from client's hcReceived + 1 to Group-level hcReceived; and send back to client
+
+When User send a seen dispatch, extend the payload to include the hcSeen
+  - Backend update hcSeen of that profile in Group sub-collection named MemberReadStatuses
+
+  - Backend will compare client's hcSeen with current Group-level value of highestHcSeen
+    - If client's hcSeen > Group-level highestHcSeen:
+      - update Group-level highestHcSeen value to client's hcReceived
+
+  - Backend will compare client's hcSeen with current Group-level value of lowestHcSeen
+    - If client's hcSeen > Group-level lowestHcSeen:
+      - sending dispatch for all member in group for the group lowestHcSeen
+      - update Group-level lowestHcSeen value to client's hcReceived
+
+  - Backend will get the minimum client's hcSeen in Group sub-collection named MemberReadStatuses; and set it as Group-level hcSeen ( because this is lowest sequence number guaranteed all member already read to )
+
+When User send a data sync dispatch for hcReceived
+  - Backend will 

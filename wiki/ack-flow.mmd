@@ -1,0 +1,24 @@
+sequenceDiagram
+    participant User
+    participant DispatchService
+    participant RedisQueue
+    participant Ack Service
+    participant Firestore
+
+    User->>+DispatchService: Send Message
+    DispatchService->>+RedisQueue: Queue Ack Message
+    loop Receive and Process Messages
+        RedisQueue->>-Ack Service: Consume Ack Message
+        Ack Service->>+Firestore: Update Read Receipt
+        Ack Service->>Ack Service: Compose Ack Dispatch
+        Ack Service->>+User: Ack Dispatch
+    end
+
+    User->>+DispatchService: Send ACK Dispatch
+    DispatchService->>+RedisQueue: Queue Ack Message
+    loop Receive and Process Messages
+        RedisQueue->>-Ack Service: Consume Ack Message
+        Ack Service->>+Firestore: Update Read Receipt
+        Ack Service->>Ack Service: Compose Ack Dispatch
+        Ack Service->>+User: Ack Dispatch
+    end

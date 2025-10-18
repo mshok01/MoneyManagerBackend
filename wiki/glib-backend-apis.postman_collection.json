@@ -1,0 +1,415 @@
+{
+  "info": {
+    "_postman_id": "f8e81392-7ac6-441c-9847-1c18b8c3d912",
+    "name": "glib-backend-apis",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Register user",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"profileName\": \"kdp3\",\n    \"firebaseCloudMessagingToken\" : \"t3\",\n    \"groupName\": \"kg3\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "localhost:8090/api/v2/profiles/register/createGroup",
+          "host": ["localhost"],
+          "port": "8090",
+          "path": ["api", "v2", "profiles", "register", "createGroup"]
+        },
+        "description": "Register user. \nCreate Person and Profile\nReturns:\n- person details\n- profile details and\n- jwt in header"
+      },
+      "response": []
+    },
+    {
+      "name": "Create group",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdXRob3JpemVkIjp0cnVlLCJkaWQiOiJOLkEiLCJleHAiOjE2MjM4Mzk5ODcsInBpZCI6InBnSG9wd2lzQjFYZmlQWEFvdHNGIn0.LsuHRG492uqCeSLtLxJKsga1dwBWQHm6MyVVVQKtGGE",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"name\" : \"Test Group\",\n    \"profilePicture\" : \"\",\n    \"createdAt\": 1623234185597,\n    \"updatedAt\": 1623234185597,\n    \"createdBy\": \"921PbWE5NPCJI0oEN9Hm\",\n    \"admins\": [\n        \"921PbWE5NPCJI0oEN9Hm\"\n    ],\n    \"members\": [\n        \"921PbWE5NPCJI0oEN9Hm\"\n    ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "localhost:8090/api/v2/groups/",
+          "host": ["localhost"],
+          "port": "8090",
+          "path": ["api", "v2", "groups", ""]
+        },
+        "description": "Create group"
+      },
+      "response": []
+    },
+    {
+      "name": "Get group details",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdXRob3JpemVkIjp0cnVlLCJkaWQiOiJOLkEiLCJleHAiOjE2MjM4Mzk5ODcsInBpZCI6InBnSG9wd2lzQjFYZmlQWEFvdHNGIn0.LsuHRG492uqCeSLtLxJKsga1dwBWQHm6MyVVVQKtGGE",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "localhost:8090/api/v2/groups/KYoOyKBjByO6ACyOwFKH",
+          "host": ["localhost"],
+          "port": "8090",
+          "path": ["api", "v2", "groups", "KYoOyKBjByO6ACyOwFKH"],
+          "query": [
+            {
+              "key": "id",
+              "value": "KYoOyKBjByO6ACyOwFKH",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Get grop details"
+      },
+      "response": []
+    },
+    {
+      "name": "Get person",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdXRob3JpemVkIjp0cnVlLCJkaWQiOiJOLkEiLCJleHAiOjE2MjM4Mzk5ODcsInBpZCI6InBnSG9wd2lzQjFYZmlQWEFvdHNGIn0.LsuHRG492uqCeSLtLxJKsga1dwBWQHm6MyVVVQKtGGE",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "localhost:8090/api/v2/persons/pgHopwisB1XfiPXAotsF",
+          "host": ["localhost"],
+          "port": "8090",
+          "path": ["api", "v2", "persons", "pgHopwisB1XfiPXAotsF"]
+        },
+        "description": "Get Person details"
+      },
+      "response": []
+    },
+    {
+      "name": "Get profile",
+      "protocolProfileBehavior": {
+        "disabledSystemHeaders": {
+          "user-agent": true,
+          "accept": true,
+          "accept-encoding": true,
+          "connection": true
+        }
+      },
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdXRob3JpemVkIjp0cnVlLCJkaWQiOiJOLkEiLCJleHAiOjE2MjUxNDc1MTEsInBpZCI6ImIxdDh2YzVOUlR5OWFmSUJQUXpCREEifQ.50YSYjYOXHC3rLfyOFkVtsEpxIBtWBXRME3JQGxdu2k",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "localhost:8090/api/v2/groups/profiles/3N_a5eIpQ_u50fmmsh9wvg",
+          "host": ["localhost"],
+          "port": "8090",
+          "path": ["api", "v2", "groups", "profiles", "3N_a5eIpQ_u50fmmsh9wvg"]
+        },
+        "description": "Get profile details"
+      },
+      "response": []
+    },
+    {
+      "name": "Create profile",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdXRob3JpemVkIjp0cnVlLCJkaWQiOiJOLkEiLCJleHAiOjE2MjM4Mzk5ODcsInBpZCI6InBnSG9wd2lzQjFYZmlQWEFvdHNGIn0.LsuHRG492uqCeSLtLxJKsga1dwBWQHm6MyVVVQKtGGE",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"name\": \"test_profile\",\n    \"profilePicture\": \"abcd.png\",\n    \"createdAt\": 1623234185597,\n    \"updatedAt\": 1623234185597\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "localhost:8090/api/v2/profiles/",
+          "host": ["localhost"],
+          "port": "8090",
+          "path": ["api", "v2", "profiles", ""]
+        },
+        "description": "Create profile"
+      },
+      "response": []
+    },
+    {
+      "name": "Add Member to group",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdXRob3JpemVkIjp0cnVlLCJkaWQiOiJOLkEiLCJleHAiOjE2MjM4NTE3MjQsInBpZCI6IjRsc09COTg2YXNJeUdMcmh6UkJ0In0.s_6ovpmP__Q2auFgTtWcjWtYOCdwuVOeHYq32WPFx8A",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "localhost:8090/api/v2/groups/addMember/lKuECBl73CpYudFgXA6w/tF9HKG4yetKHNsk8kkdl",
+          "host": ["localhost"],
+          "port": "8090",
+          "path": [
+            "api",
+            "v2",
+            "groups",
+            "addMember",
+            "lKuECBl73CpYudFgXA6w",
+            "tF9HKG4yetKHNsk8kkdl"
+          ]
+        },
+        "description": "Add member to Grop"
+      },
+      "response": []
+    },
+    {
+      "name": "Remove Group Member",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdXRob3JpemVkIjp0cnVlLCJkaWQiOiJOLkEiLCJleHAiOjE2MjM4NTE3MjQsInBpZCI6IjRsc09COTg2YXNJeUdMcmh6UkJ0In0.s_6ovpmP__Q2auFgTtWcjWtYOCdwuVOeHYq32WPFx8A",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "localhost:8090/api/v2/groups/removeMember/lKuECBl73CpYudFgXA6w/tF9HKG4yetKHNsk8kkdl",
+          "host": ["localhost"],
+          "port": "8090",
+          "path": [
+            "api",
+            "v2",
+            "groups",
+            "removeMember",
+            "lKuECBl73CpYudFgXA6w",
+            "tF9HKG4yetKHNsk8kkdl"
+          ]
+        },
+        "description": "remove member from group"
+      },
+      "response": []
+    },
+    {
+      "name": "Add Admin",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdXRob3JpemVkIjp0cnVlLCJkaWQiOiJOLkEiLCJleHAiOjE2MjM4NTE3MjQsInBpZCI6IjRsc09COTg2YXNJeUdMcmh6UkJ0In0.s_6ovpmP__Q2auFgTtWcjWtYOCdwuVOeHYq32WPFx8A",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "localhost:8090/api/v2/groups/addAdmin/lKuECBl73CpYudFgXA6w/tF9HKG4yetKHNsk8kkdl",
+          "host": ["localhost"],
+          "port": "8090",
+          "path": [
+            "api",
+            "v2",
+            "groups",
+            "addAdmin",
+            "lKuECBl73CpYudFgXA6w",
+            "tF9HKG4yetKHNsk8kkdl"
+          ]
+        },
+        "description": "Add member to admins"
+      },
+      "response": []
+    },
+    {
+      "name": "Remove Admin",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdXRob3JpemVkIjp0cnVlLCJkaWQiOiJOLkEiLCJleHAiOjE2MjM4NTE3MjQsInBpZCI6IjRsc09COTg2YXNJeUdMcmh6UkJ0In0.s_6ovpmP__Q2auFgTtWcjWtYOCdwuVOeHYq32WPFx8A",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "localhost:8090/api/v2/groups/removeAdmin/lKuECBl73CpYudFgXA6w/tF9HKG4yetKHNsk8kkdl",
+          "host": ["localhost"],
+          "port": "8090",
+          "path": [
+            "api",
+            "v2",
+            "groups",
+            "removeAdmin",
+            "lKuECBl73CpYudFgXA6w",
+            "tF9HKG4yetKHNsk8kkdl"
+          ]
+        },
+        "description": "Remove member from admins"
+      },
+      "response": []
+    },
+    {
+      "name": "media upload",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdXRob3JpemVkIjp0cnVlLCJkaWQiOiJOLkEiLCJleHAiOjE2MjQ2MzEzMjQsInBpZCI6IkdPQTc5d2lOUXRXbW9wMTFOVnlZa0EifQ.-tJ-uCu4CaHAq4lcukSt0AgdhuzFRh8oHYZwQpMQqds",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "prefix",
+              "value": "foo",
+              "type": "text"
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": "/Users/kdivi/Downloads/sample.jpg"
+            }
+          ]
+        },
+        "url": {
+          "raw": "localhost:8090/api/v2/messages/media",
+          "host": ["localhost"],
+          "port": "8090",
+          "path": ["api", "v2", "messages", "media"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "addRecoveryAccount",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdXRob3JpemVkIjp0cnVlLCJkaWQiOiJOLkEiLCJleHAiOjE2MjU3MTU1NzgsInBpZCI6Ikx1SjQwTHlVU21xNkJTLUUwWExFc2cifQ.vxEZqNEGb1DzI6RBByzWGY0-V5P_7cXVBXKic7u9CZM",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"personId\": \"3lFm5K-lRVKFT76Wo0TLpw\",\n    \"email\": \"kd@gmail.com\",\n    \"phone\": \"\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "localhost:8090/api/v2/persons/addRecoveryAccount",
+          "host": ["localhost"],
+          "port": "8090",
+          "path": ["api", "v2", "persons", "addRecoveryAccount"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Send Message",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdXRob3JpemVkIjp0cnVlLCJkaWQiOiJOLkEiLCJleHAiOjE2MzY1MTQ4OTIsInBpZCI6IlZGOHJ5ckZvVHhteFRpa3pLTV9falEifQ.wCgcdCSzF0KcmRxSCg-ko8tglA1BfzGXUykXijpbCt0",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"id\": \"_test_kd_18\",\n    \"senderId\": \"p69ul4YsQAW0UXAiU5I_3w\",\n    \"senderName\": \"kdp2\",\n    \"receiverId\": \"_fPJTlViRR-hljEH-8OQ2w\",\n    \"groupId\": \"_fPJTlViRR-hljEH-8OQ2w\",\n    \"messageType\": 0,\n    \"text\": \"testing sq18\",\n    \"createdAt\": 1628334308431,\n    \"updatedAt\": 1628334308431,\n    \"channelId\": \"_fPJTlViRR-hljEH-8OQ2w\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "localhost:8090/api/v2/messages/",
+          "host": ["localhost"],
+          "port": "8090",
+          "path": ["api", "v2", "messages", ""]
+        }
+      },
+      "response": []
+    }
+  ]
+}

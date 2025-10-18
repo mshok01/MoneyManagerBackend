@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant MobileApp as Mobile App
+    participant Backend as Backend
+    participant PubSub as Google PubSub
+    participant Firestore as Firestore
+    participant RedisQueue as Redis Queue
+
+    MobileApp ->> Backend: Send Ack Dispatch / Read Dispatch
+    Backend ->> PubSub: Publish Message
+    PubSub -->> Firestore: Save Deliver Status (Delivered/Read)
+    PubSub -->> RedisQueue: Queue up Item
+    RedisQueue ->> Backend: Take Item from Queue
+    Backend ->> RedisQueue: Update Deliver Status
+    alt readCount or deliveredCount greater than memberCount
+    Backend ->> MobileApp: Send Delivered/Read Dispatch
+    end

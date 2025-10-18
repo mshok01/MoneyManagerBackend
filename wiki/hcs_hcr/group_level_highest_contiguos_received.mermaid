@@ -1,0 +1,27 @@
+sequenceDiagram
+    participant User
+    participant Pub/Sub
+    participant Redis
+    participant Backend Server
+    participant Other Members
+
+    User->>Backend Server: Send ACK message with current HCR
+    activate Backend Server
+    
+    Backend Server-->>Redis: Save Member-level HCR
+    Backend Server-->>Pub/Sub: Publish message for updating Member-level HCR
+    
+    Redis-->>Backend Server: Get minimum HCR of all group members
+    
+    Backend Server->>Backend Server: Compare minimum HCR with group-level HCR
+    
+    alt Current minimum HCR > group-level HCR
+        Backend Server-->>Pub/Sub: Publish message for updating Group-level HCR
+        Backend Server-->>Redis: Save group-level HCR
+        
+        Backend Server-->>Other Members: Send group-level HCR update
+        Backend Server-->>User: Send group-level HCR update
+        
+    end
+
+    deactivate Backend Server

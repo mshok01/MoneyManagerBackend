@@ -1,0 +1,12 @@
+{
+    "watch": [
+        "*"
+    ],
+    "ext": "go",
+    "ignore": [
+        "docs"
+    ],
+    "execWithSwagger": "swag init -g server.go && (killall -9 server || true ) && go run ./server.go",
+    "kill": "killall -9 server",
+    "exec": "(killall -9 server || true ) && go run ./server.go"
+}

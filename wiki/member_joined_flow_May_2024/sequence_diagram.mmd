@@ -1,0 +1,42 @@
+sequenceDiagram
+    participant Device as Device
+    participant Channel as Messaging Service: update_member_joined_at
+    participant Redis as Redis
+    participant Firestore as Firestore
+    participant CloudStreamBridge as CloudStreamBridge Service
+    participant PubSub as PubSub Topic
+    participant MessagingService as Messaging Service
+
+    Device->>Channel: Send message type user joined
+    Device->>Channel: Send message type user exited
+    Device->>Channel: Send message type user removed
+    
+    loop for each message in channel
+        Channel->>Redis: Get group (from Redis)
+        alt Group not found in Redis
+            Channel->>Firestore: Get group (fallback)
+        end
+        Channel->>Channel: Check message type
+        alt is user joined
+            Channel->>+Redis: Append profile to group members
+        else is user exited / removed
+            Channel->>+Redis: Remove profile from group members
+        end
+        
+        Channel->>Redis: Create a UOW to update group
+        Channel->>Redis: Execute redis lua script
+        Redis->>Redis: Stamp transaction sequence number
+        Redis->>Redis: Set transaction data with expiry (900s)
+        Redis->>Redis: Update group details data, set new expiry (900s)
+        Redis->>Redis: Push transaction to redis queue
+    end
+
+    CloudStreamBridge->>Redis: blpop from redis queue
+    CloudStreamBridge->>CloudStreamBridge: Push to buffer queue for backup
+    CloudStreamBridge->>PubSub: Publish transaction with ordering-key
+    
+    MessagingService->>PubSub: Consume pubsub topic
+    MessagingService->>Firestore: Update group
+    MessagingService->>Redis: Delete transaction
+    MessagingService->>Firestore: Delete transaction
+    MessagingService->>PubSub: Send ack to remove message

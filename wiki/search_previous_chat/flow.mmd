@@ -1,0 +1,70 @@
+** Payload Go backend send to FlaiBot service
+{
+	Conversation     string                  `json:"conversation"`
+	UserPrompt       string                  `json:"user_prompt"`
+	CheckRelevant    bool                    `json:"check_relevant"`
+	MemberTimezone   []models.MemberTimezone `json:"member_timezone"`
+	SenderName       string                  `json:"sender_name"`
+	MessageCreatedAt int                     `json:"message_created_at"`
+	GroupId          string                  `json:"group_id"`
+}
+
+Conversation - Last 20 messages in this group chat.
+UserPrompt - The user's last message in this group chat.
+CheckRelevant - A flag indicating whether the response should be dropped out if the relevance is below a certain limit.
+MemberTimezone - Information about the group members (profile_id, profile_name, timezone).
+SenderName - The name of the sender.
+MessageCreatedAt - The timestamp when the message was created.
+GroupId - The group id.
+
+** Response from FlaiBot service
+{
+	"data": {
+		"relevance": Float,
+		"response": {
+			"confidence": Float,
+			"action": string,
+			"search_query": string,
+			"describe_action": string,
+			"sender_profile_id": string,
+			"group_id": string,
+			"search_results": [
+				{
+					"created_at": int,
+					"from_person_id": string,
+					"group_id": string,
+					"message_type": int,
+					"parent_id": string,
+					"profile_mentions": []string,
+					"receiver_id": string,
+					"sender_id": string,
+					"text": string,
+					"thread_id": "",
+					"updated_at": int,
+					"id": string,
+					"score": Float
+				}
+			],
+			"answer": string
+		}
+	}
+}
+
+data.relevance - The relevance between the user's question and FlaiBot's answer.
+response.confidence - The confidence level of FlaiBot's answer.
+response.action - The name of the function calling.
+response.search_query - The user's search query (the last message text of the user).
+response.describe_action - The description of the action.
+response.sender_profile_id - The sender's profile id.
+response.group_id - The group id.
+response.answer - A canned answer message (for backward compatibility support).
+
+response.search_results - A list of search results from the vector database.
+response.search_results.score - The score from the vector database.
+other fields in each search_result is same as normal message
+
+** Go backend payload to Client
+
+dispatch type = 1001
+payload.MessageType = 14
+payload.Text - The JSON serialized form of search_results.

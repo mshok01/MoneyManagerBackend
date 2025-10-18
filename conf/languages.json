@@ -1,0 +1,224 @@
+[
+  {
+    "id": "ar",
+    "name": "العربية",
+    "nameInEnglish": "Arabic",
+    "supported": true
+  },
+  {
+    "id": "bn",
+    "name": "বাংলা",
+    "nameInEnglish": "Bengali",
+    "supported": true
+  },
+  {
+    "id": "zh-hk",
+    "name": "中文（廣東話）",
+    "nameInEnglish": "Chinese (Cantonese)",
+    "supported": true
+  },
+  {
+    "id": "zh-cn",
+    "name": "中文（普通话）",
+    "nameInEnglish": "Chinese (Mandarin)",
+    "supported": true
+  },
+  {
+    "id": "cs",
+    "name": "Čeština",
+    "nameInEnglish": "Czech",
+    "supported": true
+  },
+  {
+    "id": "nl",
+    "name": "Nederlands",
+    "nameInEnglish": "Dutch",
+    "supported": true
+  },
+  {
+    "id": "en",
+    "name": "English",
+    "nameInEnglish": "English",
+    "supported": true
+  },
+  {
+    "id": "fr",
+    "name": "Français",
+    "nameInEnglish": "French",
+    "supported": true
+  },
+  {
+    "id": "de",
+    "name": "Deutsch",
+    "nameInEnglish": "German",
+    "supported": true
+  },
+  {
+    "id": "gu",
+    "name": "ગુજરાતી",
+    "nameInEnglish": "Gujarati",
+    "supported": true
+  },
+  {
+    "id": "he",
+    "name": "עברית",
+    "nameInEnglish": "Hebrew",
+    "supported": true
+  },
+  {
+    "id": "hi",
+    "name": "हिन्दी",
+    "nameInEnglish": "Hindi",
+    "supported": true
+  },
+  {
+    "id": "id",
+    "name": "Bahasa Indonesia",
+    "nameInEnglish": "Indonesian",
+    "supported": true
+  },
+  {
+    "id": "ga",
+    "name": "Gaeilge",
+    "nameInEnglish": "Irish",
+    "supported": true
+  },
+  {
+    "id": "it",
+    "name": "Italiano",
+    "nameInEnglish": "Italian",
+    "supported": true
+  },
+  {
+    "id": "ja",
+    "name": "日本語",
+    "nameInEnglish": "Japanese",
+    "supported": true
+  },
+  {
+    "id": "kn",
+    "name": "ಕನ್ನಡ",
+    "nameInEnglish": "Kannada",
+    "supported": true
+  },
+  {
+    "id": "km",
+    "name": "ភាសាខ្មែរ",
+    "nameInEnglish": "Khmer",
+    "supported": true
+  },
+  {
+    "id": "ko",
+    "name": "한국어",
+    "nameInEnglish": "Korean",
+    "supported": true
+  },
+  {
+    "id": "ml",
+    "name": "മലയാളം",
+    "nameInEnglish": "Malayalam",
+    "supported": true
+  },
+  {
+    "id": "mr",
+    "name": "मराठी",
+    "nameInEnglish": "Marathi",
+    "supported": true
+  },
+  {
+    "id": "mn",
+    "name": "Монгол",
+    "nameInEnglish": "Mongolian",
+    "supported": true
+  },
+  {
+    "id": "fa",
+    "name": "فارسی",
+    "nameInEnglish": "Persian (Farsi)",
+    "supported": true
+  },
+  {
+    "id": "pl",
+    "name": "Polski",
+    "nameInEnglish": "Polish",
+    "supported": true
+  },
+  {
+    "id": "pt",
+    "name": "Português",
+    "nameInEnglish": "Portuguese",
+    "supported": true
+  },
+  {
+    "id": "pa",
+    "name": "ਪੰਜਾਬੀ",
+    "nameInEnglish": "Punjabi",
+    "supported": true
+  },
+  {
+    "id": "ru",
+    "name": "Русский",
+    "nameInEnglish": "Russian",
+    "supported": true
+  },
+  {
+    "id": "es",
+    "name": "Español",
+    "nameInEnglish": "Spanish",
+    "supported": true
+  },
+  {
+    "id": "sw",
+    "name": "Kiswahili",
+    "nameInEnglish": "Swahili",
+    "supported": true
+  },
+  {
+    "id": "sv",
+    "name": "Svenska",
+    "nameInEnglish": "Swedish",
+    "supported": true
+  },
+  {
+    "id": "tl",
+    "name": "Tagalog",
+    "nameInEnglish": "Tagalog",
+    "supported": true
+  },
+  {
+    "id": "ta",
+    "name": "தமிழ்",
+    "nameInEnglish": "Tamil",
+    "supported": true
+  },
+  {
+    "id": "te",
+    "name": "తెలుగు",
+    "nameInEnglish": "Telugu",
+    "supported": true
+  },
+  {
+    "id": "th",
+    "name": "ไทย",
+    "nameInEnglish": "Thai",
+    "supported": true
+  },
+  {
+    "id": "tr",
+    "name": "Türkçe",
+    "nameInEnglish": "Turkish",
+    "supported": true
+  },
+  {
+    "id": "ur",
+    "name": "اردو",
+    "nameInEnglish": "Urdu",
+    "supported": true
+  },
+  {
+    "id": "vi",
+    "name": "Tiếng Việt",
+    "nameInEnglish": "Vietnamese",
+    "supported": true
+  }
+]

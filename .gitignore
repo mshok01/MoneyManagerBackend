@@ -75,3 +75,5 @@ docker-compose.override.yml
 docs/swagger.json
 docs/swagger.yaml
 
+# Build output
+moneymanager-backend

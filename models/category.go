@@ -11,6 +11,6 @@ type Category struct {
 	CreatedAt    int64    `json:"createdAt"`
 	UpdatedAt    int64    `json:"updatedAt"`
 	AccessTo     []string `json:"accessTo"`
-	CategoryType int      `json:"categoryType"`
+	CategoryType int      `json:"categoryType"` // 0=expense, 1=income
 	IsDefault    bool     `json:"isDefault"`
 }

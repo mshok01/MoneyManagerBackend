@@ -25,10 +25,13 @@ const (
 const MAX_LENGTH = 256
 
 const (
-	TABLE_ACCOUNTS = "accounts"
-	TABLE_DEVICES  = "devices"
-	TABLE_INVITES  = "invites"
-	TABLE_USERS    = "users"
+	TABLE_ACCOUNTS       = "accounts"
+	TABLE_DEVICES        = "devices"
+	TABLE_INVITES        = "invites"
+	TABLE_USERS          = "users"
+	TABLE_CATEGORIES     = "categories"
+	TABLE_TRANSACTIONS   = "transactions"
+	TABLE_PAYMENTSOURCES = "paymentSources"
 )
 
 const (

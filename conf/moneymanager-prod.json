@@ -1,0 +1,13 @@
+{
+  "type": "service_account",
+  "project_id": "moneymanager-1224",
+  "private_key_id": "6738e464d0c08aaf16ef465032b374a77e667fbb",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQDBXZYwe1NqkMdJ\nBfLgDTWkfIlvOXqPOCPtGURJsrq6QicP2cxfZ6jHYuC5ksrqM6P5S0JL14wfD6Vp\nBAOYM7Xl0TaF+TftEmRmNLtUwWluulzNOMfmpl9v9p8PGAJRQb2pFQq3zzCJpRRc\nUPVQlUZfgwLcXzXXcSXGllA2G4JnR5jGfqq3mA6lHum5JGX+gTrGrYMlVjmNq+VT\nS9XQgVi4LNrBxu9hgHJvdUw7d0pd9v2pqrFWlUuQX/3GzIHMrrxvPO3OSRU299MQ\nQ/CcGBhpnl7Q6dLxfwNmqkcJIkXLNb1xJS5l5zNlmgWthiuG30+xAldnDt+HFwH2\nNpIw9uQHAgMBAAECggEAGQfHzsvQDv3hxiqed3FOTdYPJlYu7sYqJGF+bPnVYRH6\nI3uikIEHIJREmdEOMkXwBm+/C7lBuq2YUGFEI9ohxDeSUsJhgm88jtxpmX2V6870\n/13Hxqwns4MdsOL/PcyARBhktEl+M3sqiQ6zyrQgEXIQlz09538OkEfZ5z8lYL/y\nw6A+RKzQd9ctJ0ph2zcdh3zciupaMHx4cOjFR/Qg+SspLDQl5mrnFDkE2gjA3rZ0\nBUfCe6EmxCHk0lv+LSu/qT8th5nHnJVyOhDuYSPvR1xJpQ6pdljVW4hYB6DjxFkh\nEB8lnd1uWBwFSXGRaBHkD1McAHyNhDcGtAbLr/abAQKBgQDh4LBwwP56jAFEB6sW\nMjXe02nK0MChnjVvD6jrE1kM4L0oUmPs4u2sAxzjKtWif/mv90NNAX+mzRLEbhre\nhXvYB1GbZuQ7yjGhvOJ1wYGw70094ePZa9RHe6uZPDzKvzdpKkPhg3s6yTonv6CZ\nIE0tj5fw16AHT5ZON8IQNAGbBwKBgQDbJvSwcAbMCkejPCHumPNMLhisOKys1lnu\nuzfoBCovObs3wfwHvjxtCZc4UEzVUEWslDgc6JjSoyThOWggoA4RM+KbkqRovGR1\nJXpcoVVv7u5RAlOticMQpEkun56R1nqkkXgov4GlfTyYEoj7DDL72HHE0/JKybCv\nTnTB/8kvAQKBgBq4owbjvfcvYuLyaUn57KeMqSJGKdO0zKtz1c7hfhJo79e6T3nx\nqp5DzAIPyjAsJZSskrikab6I2iSExgb3EZyP2RaiSHPOSqrQlpXJq5cL6D5e376T\n5AwE1FsPZj2x+1Mknd0q2cQtlASpxcz3pkmyiA4E5DiZMLXWIM4b6Oi3AoGAFJaz\nVEQiD1dD5a0Hjw/lg5mtDbkBV/eHWWtTVEPX5rnowdNCp0OTD7df8pVwsnWpJg6C\nuwyLFvbmxxYKl04SJEGYn38GXSSd13ee6Ebr7OkokInEbMBNiCm3Cl9KmW7p9L4J\n6OIc/vwmDi9nmRZLT+fEwHYdBDOwmrenNnaeYwECgYBHnvjEUqIPh2E4k3Z7rjGs\na/42SSI+0wgaH478EW8XpIVz0kKjEl8O+wSFyZt8cocF91A+nAdDpbwBWtm0QSWy\n+fAMXv1sx0xQbfkIU/+1Zsx1HQKETX2W9DWppUwRZ8g5djzMKaGMDcwnxw5IIEv6\nrQVyfhEaBTK/PPvSdrMHcQ==\n-----END PRIVATE KEY-----\n",
+  "client_email": "firebase-adminsdk-fbsvc@moneymanager-1224.iam.gserviceaccount.com",
+  "client_id": "100962085289487226571",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/firebase-adminsdk-fbsvc%40moneymanager-1224.iam.gserviceaccount.com",
+  "universe_domain": "googleapis.com"
+}

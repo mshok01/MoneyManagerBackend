@@ -59,6 +59,7 @@ func main() {
 	// Categories routes
 	categories := v1.Group("/categories")
 	categories.GET("/ping", handlers.CategoriesPing)
+	categories.POST("", handlers.CreateCategory)
 
 	// Payment Sources routes
 	paymentSources := v1.Group("/paymentSources")

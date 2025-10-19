@@ -11,6 +11,7 @@ import (
 	log "github.com/sirupsen/logrus"
 
 	"github.com/moneymanager/moneymanager-backend/handlers"
+	authMiddleware "github.com/moneymanager/moneymanager-backend/middleware"
 )
 
 func init() {
@@ -59,7 +60,7 @@ func main() {
 	// Categories routes
 	categories := v1.Group("/categories")
 	categories.GET("/ping", handlers.CategoriesPing)
-	categories.POST("", handlers.CreateCategory)
+	categories.POST("", handlers.CreateCategory, authMiddleware.APIKeyAuth)
 
 	// Payment Sources routes
 	paymentSources := v1.Group("/paymentSources")

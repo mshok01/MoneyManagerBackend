@@ -1,0 +1,154 @@
+{
+  "expenseCategories": [
+    {
+      "name": "Groceries",
+      "description": "Food and grocery shopping",
+      "icon": "🛒",
+      "color": "#FF5733",
+      "categoryType": 0
+    },
+    {
+      "name": "Food & Dining",
+      "description": "Restaurants, cafes, and dining out",
+      "icon": "🍽️",
+      "color": "#FF6B6B",
+      "categoryType": 0
+    },
+    {
+      "name": "Transportation",
+      "description": "Gas, public transport, car maintenance",
+      "icon": "🚗",
+      "color": "#4ECDC4",
+      "categoryType": 0
+    },
+    {
+      "name": "Entertainment",
+      "description": "Movies, games, hobbies",
+      "icon": "🎬",
+      "color": "#95E1D3",
+      "categoryType": 0
+    },
+    {
+      "name": "Shopping",
+      "description": "Clothing, accessories, general shopping",
+      "icon": "🛍️",
+      "color": "#FFB6C1",
+      "categoryType": 0
+    },
+    {
+      "name": "Utilities",
+      "description": "Electricity, water, internet, phone",
+      "icon": "💡",
+      "color": "#FFD700",
+      "categoryType": 0
+    },
+    {
+      "name": "Healthcare",
+      "description": "Medical, pharmacy, health expenses",
+      "icon": "⚕️",
+      "color": "#FF69B4",
+      "categoryType": 0
+    },
+    {
+      "name": "Education",
+      "description": "Courses, books, tuition",
+      "icon": "📚",
+      "color": "#4169E1",
+      "categoryType": 0
+    },
+    {
+      "name": "Travel",
+      "description": "Flights, hotels, vacation",
+      "icon": "✈️",
+      "color": "#87CEEB",
+      "categoryType": 0
+    },
+    {
+      "name": "Subscriptions",
+      "description": "Monthly subscriptions and memberships",
+      "icon": "📱",
+      "color": "#9370DB",
+      "categoryType": 0
+    },
+    {
+      "name": "Insurance",
+      "description": "Health, car, home insurance",
+      "icon": "🛡️",
+      "color": "#DC143C",
+      "categoryType": 0
+    },
+    {
+      "name": "Rent/Mortgage",
+      "description": "Housing payment",
+      "icon": "🏠",
+      "color": "#8B4513",
+      "categoryType": 0
+    },
+    {
+      "name": "Gifts",
+      "description": "Gifts for others",
+      "icon": "🎁",
+      "color": "#FF1493",
+      "categoryType": 0
+    },
+    {
+      "name": "Miscellaneous",
+      "description": "Other expenses",
+      "icon": "📌",
+      "color": "#808080",
+      "categoryType": 0
+    }
+  ],
+  "incomeCategories": [
+    {
+      "name": "Salary",
+      "description": "Monthly salary income",
+      "icon": "💼",
+      "color": "#00AA00",
+      "categoryType": 1
+    },
+    {
+      "name": "Freelance",
+      "description": "Freelance work and projects",
+      "icon": "💻",
+      "color": "#00CC00",
+      "categoryType": 1
+    },
+    {
+      "name": "Bonus",
+      "description": "Bonus and incentives",
+      "icon": "🎉",
+      "color": "#00DD00",
+      "categoryType": 1
+    },
+    {
+      "name": "Investment Returns",
+      "description": "Dividends, interest, capital gains",
+      "icon": "📈",
+      "color": "#00EE00",
+      "categoryType": 1
+    },
+    {
+      "name": "Refund",
+      "description": "Refunds and reimbursements",
+      "icon": "💰",
+      "color": "#00FF00",
+      "categoryType": 1
+    },
+    {
+      "name": "Gift",
+      "description": "Gifts received",
+      "icon": "🎁",
+      "color": "#32CD32",
+      "categoryType": 1
+    },
+    {
+      "name": "Other Income",
+      "description": "Other sources of income",
+      "icon": "💵",
+      "color": "#228B22",
+      "categoryType": 1
+    }
+  ]
+}
+

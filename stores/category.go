@@ -80,6 +80,7 @@ func (cs *CategoryStore) withLockedCategory(categoryID string, operationName str
 
 	// Update the timestamp (but not createdAt)
 	category.UpdatedAt = time.Now().UTC().UnixMilli()
+	category.Version++
 
 	// Save the updated category
 	err = glibdb.Save(conf.TABLE_CATEGORIES, categoryID, category)
@@ -107,6 +108,9 @@ func (cs *CategoryStore) SaveCategory(category *models.Category) error {
 	defer lock.Unlock()
 
 	log.Debugf("Saving category with ID: %s", category.ID)
+
+	// Initialize version to 1 for new categories
+	category.Version = 1
 
 	err := glibdb.Save(conf.TABLE_CATEGORIES, category.ID, category)
 	if err != nil {

@@ -71,6 +71,7 @@ func (ts *TransactionStore) withLockedTransaction(transactionID string, operatio
 	}
 
 	transaction.UpdatedAt = time.Now().UTC().UnixMilli()
+	transaction.Version++
 
 	err = glibdb.Save(conf.TABLE_TRANSACTIONS, transactionID, transaction)
 	if err != nil {
@@ -96,6 +97,9 @@ func (ts *TransactionStore) SaveTransaction(transaction *models.Transaction) err
 	defer lock.Unlock()
 
 	log.Debugf("Saving transaction with ID: %s", transaction.ID)
+
+	// Initialize version to 1 for new transactions
+	transaction.Version = 1
 
 	err := glibdb.Save(conf.TABLE_TRANSACTIONS, transaction.ID, transaction)
 	if err != nil {
@@ -257,4 +261,3 @@ func (ts *TransactionStore) UpdateTransactionTransactionDate(transactionID strin
 		return nil
 	})
 }
-

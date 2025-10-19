@@ -13,4 +13,5 @@ type Category struct {
 	AccessTo     []string `json:"accessTo"`
 	CategoryType int      `json:"categoryType"` // 0=expense, 1=income
 	IsDefault    bool     `json:"isDefault"`
+	Version      int      `json:"version"`
 }

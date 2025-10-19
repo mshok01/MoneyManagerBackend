@@ -71,6 +71,7 @@ func (as *AccountStore) withLockedAccount(accountID string, operationName string
 	}
 
 	account.UpdatedAt = time.Now().UTC().UnixMilli()
+	account.Version++
 
 	err = glibdb.Save(conf.TABLE_ACCOUNTS, accountID, account)
 	if err != nil {
@@ -96,6 +97,9 @@ func (as *AccountStore) SaveAccount(account *models.Account) error {
 	defer lock.Unlock()
 
 	log.Debugf("Saving account with ID: %s", account.ID)
+
+	// Initialize version to 1 for new accounts
+	account.Version = 1
 
 	err := glibdb.Save(conf.TABLE_ACCOUNTS, account.ID, account)
 	if err != nil {

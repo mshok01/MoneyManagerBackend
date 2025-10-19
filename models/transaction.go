@@ -13,4 +13,5 @@ type Transaction struct {
 	CreatedBy       string  `json:"createdBy"`
 	CreatedAt       int64   `json:"createdAt"`
 	UpdatedAt       int64   `json:"updatedAt"`
+	Version         int     `json:"version"`
 }

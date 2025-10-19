@@ -15,4 +15,5 @@ type Account struct {
 	BaseCurrencyName string      `json:"baseCurrencyName"`
 	AccountType      int         `json:"accountType"` // home/apartment etc
 	MembersJoinedAt  interface{} `json:"membersJoinedAt"`
+	Version          int         `json:"version"`
 }

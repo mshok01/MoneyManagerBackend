@@ -71,6 +71,7 @@ func (us *UserStore) withLockedUser(userID string, operationName string, fn func
 	}
 
 	user.UpdatedAt = time.Now().UTC().UnixMilli()
+	user.Version++
 
 	err = glibdb.Save(conf.TABLE_USERS, userID, user)
 	if err != nil {
@@ -96,6 +97,9 @@ func (us *UserStore) SaveUser(user *models.User) error {
 	defer lock.Unlock()
 
 	log.Debugf("Saving user with ID: %s", user.ID)
+
+	// Initialize version to 1 for new users
+	user.Version = 1
 
 	err := glibdb.Save(conf.TABLE_USERS, user.ID, user)
 	if err != nil {
@@ -250,4 +254,3 @@ func (us *UserStore) UpdateUserIsActive(userID string, isActive int) (*models.Us
 		return nil
 	})
 }
-

@@ -14,8 +14,8 @@ import (
 // PaymentSourceStore handles all storage and retrieval operations for payment sources
 // with per-payment-source locking to ensure only one operation happens at a time
 type PaymentSourceStore struct {
-	globalMutex         sync.RWMutex
-	paymentSourceLocks  map[string]*sync.Mutex
+	globalMutex        sync.RWMutex
+	paymentSourceLocks map[string]*sync.Mutex
 }
 
 // NewPaymentSourceStore creates a new instance of PaymentSourceStore
@@ -71,6 +71,7 @@ func (pss *PaymentSourceStore) withLockedPaymentSource(paymentSourceID string, o
 	}
 
 	paymentSource.UpdatedAt = time.Now().UTC().UnixMilli()
+	paymentSource.Version++
 
 	err = glibdb.Save(conf.TABLE_PAYMENTSOURCES, paymentSourceID, paymentSource)
 	if err != nil {
@@ -96,6 +97,9 @@ func (pss *PaymentSourceStore) SavePaymentSource(paymentSource *models.PaymentSo
 	defer lock.Unlock()
 
 	log.Debugf("Saving payment source with ID: %s", paymentSource.ID)
+
+	// Initialize version to 1 for new payment sources
+	paymentSource.Version = 1
 
 	err := glibdb.Save(conf.TABLE_PAYMENTSOURCES, paymentSource.ID, paymentSource)
 	if err != nil {
@@ -257,4 +261,3 @@ func (pss *PaymentSourceStore) UpdatePaymentSourceAccessTo(paymentSourceID strin
 		return nil
 	})
 }
-

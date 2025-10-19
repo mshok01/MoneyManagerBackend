@@ -18,4 +18,5 @@ type Device struct {
 	Timezone           string `json:"timezone"`
 	TimezoneOffset     int    `json:"timezoneOffset"`
 	FCMToken           string `json:"fcmToken"`
+	Version            int    `json:"version"`
 }

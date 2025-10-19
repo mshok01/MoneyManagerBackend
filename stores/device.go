@@ -71,6 +71,7 @@ func (ds *DeviceStore) withLockedDevice(deviceID string, operationName string, f
 	}
 
 	device.UpdatedAt = time.Now().UTC().UnixMilli()
+	device.Version++
 
 	err = glibdb.Save(conf.TABLE_DEVICES, deviceID, device)
 	if err != nil {
@@ -96,6 +97,9 @@ func (ds *DeviceStore) SaveDevice(device *models.Device) error {
 	defer lock.Unlock()
 
 	log.Debugf("Saving device with ID: %s", device.ID)
+
+	// Initialize version to 1 for new devices
+	device.Version = 1
 
 	err := glibdb.Save(conf.TABLE_DEVICES, device.ID, device)
 	if err != nil {

@@ -12,4 +12,5 @@ type PaymentSource struct {
 	UpdatedAt   int64    `json:"updatedAt"`
 	AccessTo    []string `json:"accessTo"`
 	IsDefault   bool     `json:"isDefault"`
+	Version     int      `json:"version"`
 }

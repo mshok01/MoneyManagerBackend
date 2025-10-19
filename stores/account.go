@@ -101,6 +101,15 @@ func (as *AccountStore) SaveAccount(account *models.Account) error {
 	// Initialize version to 1 for new accounts
 	account.Version = 1
 
+	// Set timestamps if not already set
+	now := time.Now().UTC().UnixMilli()
+	if account.CreatedAt == 0 {
+		account.CreatedAt = now
+	}
+	if account.UpdatedAt == 0 {
+		account.UpdatedAt = now
+	}
+
 	err := glibdb.Save(conf.TABLE_ACCOUNTS, account.ID, account)
 	if err != nil {
 		log.Errorf("Error saving account %s to Firestore: %v", account.ID, err)

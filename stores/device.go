@@ -101,6 +101,15 @@ func (ds *DeviceStore) SaveDevice(device *models.Device) error {
 	// Initialize version to 1 for new devices
 	device.Version = 1
 
+	// Set timestamps if not already set
+	now := time.Now().UTC().UnixMilli()
+	if device.CreatedAt == 0 {
+		device.CreatedAt = now
+	}
+	if device.UpdatedAt == 0 {
+		device.UpdatedAt = now
+	}
+
 	err := glibdb.Save(conf.TABLE_DEVICES, device.ID, device)
 	if err != nil {
 		log.Errorf("Error saving device %s to Firestore: %v", device.ID, err)

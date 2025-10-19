@@ -101,6 +101,15 @@ func (us *UserStore) SaveUser(user *models.User) error {
 	// Initialize version to 1 for new users
 	user.Version = 1
 
+	// Set timestamps if not already set
+	now := time.Now().UTC().UnixMilli()
+	if user.CreatedAt == 0 {
+		user.CreatedAt = now
+	}
+	if user.UpdatedAt == 0 {
+		user.UpdatedAt = now
+	}
+
 	err := glibdb.Save(conf.TABLE_USERS, user.ID, user)
 	if err != nil {
 		log.Errorf("Error saving user %s to Firestore: %v", user.ID, err)

@@ -101,6 +101,15 @@ func (pss *PaymentSourceStore) SavePaymentSource(paymentSource *models.PaymentSo
 	// Initialize version to 1 for new payment sources
 	paymentSource.Version = 1
 
+	// Set timestamps if not already set
+	now := time.Now().UTC().UnixMilli()
+	if paymentSource.CreatedAt == 0 {
+		paymentSource.CreatedAt = now
+	}
+	if paymentSource.UpdatedAt == 0 {
+		paymentSource.UpdatedAt = now
+	}
+
 	err := glibdb.Save(conf.TABLE_PAYMENTSOURCES, paymentSource.ID, paymentSource)
 	if err != nil {
 		log.Errorf("Error saving payment source %s to Firestore: %v", paymentSource.ID, err)

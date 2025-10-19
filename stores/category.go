@@ -112,6 +112,15 @@ func (cs *CategoryStore) SaveCategory(category *models.Category) error {
 	// Initialize version to 1 for new categories
 	category.Version = 1
 
+	// Set timestamps if not already set
+	now := time.Now().UTC().UnixMilli()
+	if category.CreatedAt == 0 {
+		category.CreatedAt = now
+	}
+	if category.UpdatedAt == 0 {
+		category.UpdatedAt = now
+	}
+
 	err := glibdb.Save(conf.TABLE_CATEGORIES, category.ID, category)
 	if err != nil {
 		log.Errorf("Error saving category %s to Firestore: %v", category.ID, err)

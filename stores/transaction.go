@@ -101,6 +101,15 @@ func (ts *TransactionStore) SaveTransaction(transaction *models.Transaction) err
 	// Initialize version to 1 for new transactions
 	transaction.Version = 1
 
+	// Set timestamps if not already set
+	now := time.Now().UTC().UnixMilli()
+	if transaction.CreatedAt == 0 {
+		transaction.CreatedAt = now
+	}
+	if transaction.UpdatedAt == 0 {
+		transaction.UpdatedAt = now
+	}
+
 	err := glibdb.Save(conf.TABLE_TRANSACTIONS, transaction.ID, transaction)
 	if err != nil {
 		log.Errorf("Error saving transaction %s to Firestore: %v", transaction.ID, err)

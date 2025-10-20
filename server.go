@@ -122,6 +122,13 @@ func main() {
 	// Payment Sources routes
 	paymentSources := v1.Group("/paymentSources")
 	paymentSources.GET("/ping", handlers.PaymentSourcesPing)
+	paymentSources.POST("", handlers.CreatePaymentSource, authMiddleware.APIKeyAuth)
+	paymentSources.DELETE("/:id", handlers.DeletePaymentSource, authMiddleware.APIKeyAuth)
+	paymentSources.PATCH("/:id/name", handlers.UpdatePaymentSourceName, authMiddleware.APIKeyAuth)
+	paymentSources.PATCH("/:id/description", handlers.UpdatePaymentSourceDescription, authMiddleware.APIKeyAuth)
+	paymentSources.PATCH("/:id/icon", handlers.UpdatePaymentSourceIcon, authMiddleware.APIKeyAuth)
+	paymentSources.PATCH("/:id/color", handlers.UpdatePaymentSourceColor, authMiddleware.APIKeyAuth)
+	paymentSources.PATCH("/:id/accessTo", handlers.UpdatePaymentSourceAccessTo, authMiddleware.APIKeyAuth)
 
 	// Transactions routes
 	transactions := v1.Group("/transactions")

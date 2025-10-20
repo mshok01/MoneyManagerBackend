@@ -107,6 +107,15 @@ func main() {
 	// Devices routes
 	devices := v1.Group("/devices")
 	devices.GET("/ping", handlers.DevicesPing)
+	devices.POST("", handlers.AddDevice, authMiddleware.APIKeyAuth)
+	devices.PUT("/:id", handlers.UpdateDevice, authMiddleware.APIKeyAuth)
+	devices.DELETE("/:id", handlers.DeleteDevice, authMiddleware.APIKeyAuth)
+	devices.PATCH("/:id/version", handlers.UpdateVersionAndBuildNumber, authMiddleware.APIKeyAuth)
+	devices.PATCH("/:id/fcmToken", handlers.UpdateFCMToken, authMiddleware.APIKeyAuth)
+	devices.PATCH("/:id/langCode", handlers.UpdateLangCode, authMiddleware.APIKeyAuth)
+	devices.PATCH("/:id/details", handlers.UpdateDeviceDetails, authMiddleware.APIKeyAuth)
+	devices.PATCH("/:id/country", handlers.UpdateCountryDetails, authMiddleware.APIKeyAuth)
+	devices.PATCH("/:id/lastOpenedAt", handlers.UpdateLastOpenedAt, authMiddleware.APIKeyAuth)
 
 	// Categories routes
 	categories := v1.Group("/categories")

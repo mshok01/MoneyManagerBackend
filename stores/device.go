@@ -235,3 +235,50 @@ func (ds *DeviceStore) UpdateDeviceAppVersion(deviceID string, appVersion string
 		return nil
 	})
 }
+
+// UpdateDeviceLangCode updates only the language code field of a device
+func (ds *DeviceStore) UpdateDeviceLangCode(deviceID string, langCode string) (*models.Device, error) {
+	if langCode == "" {
+		return nil, errors.New("language code cannot be empty")
+	}
+
+	return ds.withLockedDevice(deviceID, "UpdateDeviceLangCode", func(device *models.Device) error {
+		device.LangCode = langCode
+		return nil
+	})
+}
+
+// UpdateDeviceCountryDetails updates country code and country name fields of a device
+func (ds *DeviceStore) UpdateDeviceCountryDetails(deviceID string, countryCode string, countryName string) (*models.Device, error) {
+	if countryCode == "" {
+		return nil, errors.New("country code cannot be empty")
+	}
+	if countryName == "" {
+		return nil, errors.New("country name cannot be empty")
+	}
+
+	return ds.withLockedDevice(deviceID, "UpdateDeviceCountryDetails", func(device *models.Device) error {
+		device.CountryCode = countryCode
+		device.CountryName = countryName
+		return nil
+	})
+}
+
+// UpdateDeviceDetails updates device details (manufacturer, platformType, os, osVersion)
+func (ds *DeviceStore) UpdateDeviceDetails(deviceID string, manufacturer string, platformType string, os string, osVersion string) (*models.Device, error) {
+	return ds.withLockedDevice(deviceID, "UpdateDeviceDetails", func(device *models.Device) error {
+		if manufacturer != "" {
+			device.DeviceManufacturer = manufacturer
+		}
+		if platformType != "" {
+			device.PlatformType = platformType
+		}
+		if os != "" {
+			device.OS = os
+		}
+		if osVersion != "" {
+			device.OSVersion = osVersion
+		}
+		return nil
+	})
+}

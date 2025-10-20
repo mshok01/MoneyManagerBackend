@@ -13,9 +13,11 @@ import (
 	"github.com/labstack/echo/v4/middleware"
 	log "github.com/sirupsen/logrus"
 
+	"github.com/moneymanager/moneymanager-backend/firebase_utils"
 	"github.com/moneymanager/moneymanager-backend/handlers"
 	authMiddleware "github.com/moneymanager/moneymanager-backend/middleware"
 	"github.com/moneymanager/moneymanager-backend/mmdb"
+	"github.com/moneymanager/moneymanager-backend/utils"
 )
 
 func init() {
@@ -65,8 +67,23 @@ func main() {
 	mmdb.Init()
 	log.Info("Database initialized successfully")
 
+	// Initialize Firebase auth middleware
+	log.Info("Initializing Firebase auth middleware...")
+	app, err := firebase_utils.InitFirebase()
+	if err != nil {
+		log.Fatalf("Failed to initialize Firebase: %v", err)
+	}
+	err = authMiddleware.Initialize(app)
+	if err != nil {
+		log.Fatalf("Failed to initialize auth middleware: %v", err)
+	}
+	log.Info("Firebase auth middleware initialized successfully")
+
 	// Echo instance
 	e := echo.New()
+
+	// Register custom validator
+	e.Validator = utils.NewCustomValidator()
 
 	// Middleware
 	e.Use(middleware.Logger())
@@ -83,6 +100,11 @@ func main() {
 
 	// API v1 routes
 	v1 := e.Group("/api/v1")
+
+	// Auth routes (public - no authentication required)
+	auth := v1.Group("/auth")
+	auth.GET("/ping", handlers.AuthPing)
+	auth.POST("/anonymous", handlers.AnonymousAuth)
 
 	// Users routes
 	users := v1.Group("/users")

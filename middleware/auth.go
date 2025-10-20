@@ -31,6 +31,17 @@ func Initialize(app *firebase.App) error {
 	return nil
 }
 
+func IsValidToken(idToken string) bool {
+	ctx := context.Background()
+	// verify token
+	_, err := client.VerifyIDToken(ctx, idToken)
+	if err != nil {
+		log.Error(err)
+		return false
+	}
+	return true
+}
+
 func SetPersonIdClaim(idToken string, userId string) (string, error) {
 
 	ctx := context.Background()
@@ -71,6 +82,7 @@ func SetPersonIdClaim(idToken string, userId string) (string, error) {
 // / - If it is valid and contains a userId claim, it returns userId, nil
 // / - Otherwise, it return nil, error
 func VerifyIdToken(idToken string) (string, error) {
+	log.Infof("Verifying id token: %s", idToken)
 	ctx := context.Background()
 	sToken, err := client.VerifyIDToken(ctx, idToken)
 	if err != nil {

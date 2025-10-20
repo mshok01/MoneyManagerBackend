@@ -10,6 +10,11 @@ type Error struct {
 	Errors map[string]interface{} `json:"errors"`
 }
 
+// Error implements error.
+func (e Error) Error() string {
+	panic("unimplemented")
+}
+
 func NewError(err error) Error {
 	e := Error{}
 	e.Errors = make(map[string]interface{})

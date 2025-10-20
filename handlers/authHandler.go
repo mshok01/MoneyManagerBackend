@@ -6,23 +6,9 @@ import (
 	"github.com/labstack/echo/v4"
 	log "github.com/sirupsen/logrus"
 
-	"github.com/moneymanager/moneymanager-backend/models"
+	"github.com/moneymanager/moneymanager-backend/dto"
 	"github.com/moneymanager/moneymanager-backend/services"
 )
-
-type IdTokenData struct {
-	Device    models.Device `json:"device"`
-	AuthToken string        `json:"idToken"`
-	User      models.User   `json:"user"`
-}
-
-type IdTokenDataNew struct {
-	Device       models.Device `json:"device"`
-	AuthToken    string        `json:"idToken"`
-	PersonId     string        `json:"userId"`
-	FirebaseUUID string        `json:"firebaseUUID"`
-	AccessToken  string        `json:"accessToken"`
-}
 
 // SetUserId godoc
 // @Summary Get detail of person
@@ -98,6 +84,64 @@ type IdTokenDataNew struct {
 // 	})
 
 // }
+
+// AnonymousAuth godoc
+// @Summary Authenticate anonymously with Firebase and create user
+// @Tags Auth
+// @Accept json
+// @Produce json
+// @Param request body dto.AnonymousAuthRequest true "Anonymous auth request"
+// @Success 201 {object} dto.AnonymousAuthResponse "User created and authenticated successfully"
+// @Failure 400 {object} map[string]string "Invalid request"
+// @Failure 401 {object} map[string]string "Firebase token verification failed"
+// @Failure 500 {object} map[string]string "Internal server error"
+// @Router /auth/anonymous [post]
+func AnonymousAuth(c echo.Context) error {
+	log.Debugf("AnonymousAuth handler called")
+
+	// Parse request
+	req := new(dto.AnonymousAuthRequest)
+	if err := c.Bind(req); err != nil {
+		log.Errorf("Failed to bind request: %v", err)
+		return c.JSON(http.StatusBadRequest, map[string]string{
+			"error": "Invalid request body",
+		})
+	}
+
+	// Validate request
+	if err := c.Validate(req); err != nil {
+		log.Errorf("Request validation failed: %v", err)
+		return c.JSON(http.StatusBadRequest, map[string]string{
+			"error": "Validation failed: " + err.Error(),
+		})
+	}
+
+	log.Debugf("AnonymousAuth request validated")
+
+	// Call service
+	response, err := services.AnonymousAuth(req)
+	if err != nil {
+		log.Errorf("AnonymousAuth service failed: %v", err)
+		return c.JSON(http.StatusInternalServerError, map[string]string{
+			"error": "Authentication failed: " + err.Error(),
+		})
+	}
+
+	log.Debugf("AnonymousAuth completed successfully")
+	return c.JSON(http.StatusCreated, response)
+}
+
+// AuthPing godoc
+// @Summary Ping auth service
+// @Tags Auth
+// @Produce json
+// @Success 200 {object} map[string]string
+// @Router /auth/ping [get]
+func AuthPing(c echo.Context) error {
+	log.Debugf("AuthPing handler called")
+	response := services.AuthPing()
+	return c.JSON(http.StatusOK, map[string]string{"message": response})
+}
 
 // Ping handlers for each service
 

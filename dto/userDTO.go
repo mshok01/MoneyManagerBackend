@@ -8,7 +8,7 @@ type CreateUserRequest struct {
 	ProfilePic   string `json:"profilePic"`                             // optional
 	CurrencyCode string `json:"currencyCode" validate:"required"`       // mandatory
 	CurrencyName string `json:"currencyName"`                           // optional
-	FirebaseUID  string `json:"firebaseUID" validate:"required"`        // mandatory
+	FirebaseUID  string `json:"firebaseUID"`                            // optional, can be provided separately in AnonymousAuthRequest
 	IsActive     int    `json:"isActive"`                               // optional, defaults to 1
 }
 

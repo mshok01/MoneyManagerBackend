@@ -131,6 +131,38 @@ func DeleteUser(uid string) error {
 	return nil
 }
 
+func JWTAuth(next echo.HandlerFunc) echo.HandlerFunc {
+	return func(c echo.Context) error {
+		// Extract Bearer token from Authorization header
+		authHeader := c.Request().Header.Get("Authorization")
+		if authHeader == "" {
+			log.Warnf("Missing Authorization header")
+			return echo.NewHTTPError(http.StatusUnauthorized, "Missing Authorization header")
+		}
+
+		// Parse Bearer token
+		const bearerScheme = "Bearer "
+		if len(authHeader) < len(bearerScheme) || authHeader[:len(bearerScheme)] != bearerScheme {
+			log.Warnf("Invalid Authorization header format")
+			return echo.NewHTTPError(http.StatusUnauthorized, "Invalid Authorization header format")
+		}
+
+		token := authHeader[len(bearerScheme):]
+
+		// Verify token and extract userId
+		userId, err := VerifyIdToken(token)
+		if err != nil {
+			log.Errorf("Token verification failed: %v", err)
+			return echo.NewHTTPError(http.StatusForbidden, "Invalid or expired token")
+		}
+
+		// Set userId in context
+		c.Set("userId", userId)
+
+		return next(c)
+	}
+}
+
 func APIKeyAuth(next echo.HandlerFunc) echo.HandlerFunc {
 	return func(c echo.Context) error {
 		// Check API key from header

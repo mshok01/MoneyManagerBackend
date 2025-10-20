@@ -64,6 +64,36 @@ func AddDevice(req *dto.AddDeviceRequest) (*models.Device, error) {
 	return device, nil
 }
 
+// GetDevice retrieves a device by ID, verifying it belongs to the user
+func GetDevice(deviceID string, userID string) (*models.Device, error) {
+	log.Debugf("GetDevice service called with deviceID: %s, userID: %s", deviceID, userID)
+
+	if deviceID == "" {
+		return nil, errors.New("device ID cannot be empty")
+	}
+	if userID == "" {
+		return nil, errors.New("user ID cannot be empty")
+	}
+
+	deviceStore := stores.NewDeviceStore()
+
+	// Retrieve the device
+	device, err := deviceStore.GetDevice(deviceID)
+	if err != nil {
+		log.Errorf("Error retrieving device %s: %v", deviceID, err)
+		return nil, err
+	}
+
+	// Verify device belongs to the user
+	if device.UserId != userID {
+		log.Warnf("Device %s does not belong to user %s", deviceID, userID)
+		return nil, errors.New("device does not belong to this user")
+	}
+
+	log.Debugf("Device retrieved successfully: %s", deviceID)
+	return device, nil
+}
+
 // UpdateDevice updates a device in Firestore
 func UpdateDevice(deviceID string, req *dto.UpdateDeviceRequest) (*models.Device, error) {
 	log.Debugf("UpdateDevice service called for device ID: %s with request: %+v", deviceID, req)

@@ -9,6 +9,62 @@ import (
 	log "github.com/sirupsen/logrus"
 )
 
+// GetUserTransactions handles GET request to retrieve user's transactions
+func GetUserTransactions(c echo.Context) error {
+	log.Debugf("GetUserTransactions handler called")
+
+	// Get user ID from context (set by JWT middleware)
+	userID, ok := c.Get("userId").(string)
+	if !ok || userID == "" {
+		log.Errorf("User ID not found in context")
+		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "Unauthorized"})
+	}
+
+	// Call service to get transactions
+	transactions, err := services.GetUserTransactions(userID)
+	if err != nil {
+		log.Errorf("Error retrieving transactions: %v", err)
+		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Failed to retrieve transactions"})
+	}
+
+	log.Infof("Transactions retrieved successfully for user %s, count: %d", userID, len(transactions))
+	return c.JSON(http.StatusOK, transactions)
+}
+
+// GetTransaction handles GET request to retrieve a specific transaction
+func GetTransaction(c echo.Context) error {
+	log.Debugf("GetTransaction handler called")
+
+	// Get user ID from context (set by JWT middleware)
+	userID, ok := c.Get("userId").(string)
+	if !ok || userID == "" {
+		log.Errorf("User ID not found in context")
+		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "Unauthorized"})
+	}
+
+	// Get transaction ID from URL parameter
+	transactionID := c.Param("id")
+	if transactionID == "" {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "Transaction ID is required"})
+	}
+
+	// Call service to get transaction
+	transaction, err := services.GetTransaction(transactionID, userID)
+	if err != nil {
+		if err.Error() == "transaction not found" {
+			return c.JSON(http.StatusNotFound, map[string]string{"error": "Transaction not found"})
+		}
+		if err.Error() == "user does not have access to this transaction" {
+			return c.JSON(http.StatusForbidden, map[string]string{"error": "Access denied"})
+		}
+		log.Errorf("Error retrieving transaction: %v", err)
+		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Failed to retrieve transaction"})
+	}
+
+	log.Infof("Transaction %s retrieved successfully for user %s", transactionID, userID)
+	return c.JSON(http.StatusOK, transaction)
+}
+
 // AddTransaction handles POST request to add a new transaction
 func AddTransaction(c echo.Context) error {
 	log.Debugf("AddTransaction handler called")
@@ -288,4 +344,3 @@ func UpdateTransactionDate(c echo.Context) error {
 	log.Infof("Transaction date updated successfully: %s", transaction.ID)
 	return c.JSON(http.StatusOK, transaction)
 }
-

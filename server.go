@@ -122,6 +122,7 @@ func main() {
 	// Accounts routes
 	accounts := v1.Group("/accounts")
 	accounts.GET("/ping", handlers.AccountsPing)
+	accounts.GET("/:id", handlers.GetAccount, authMiddleware.JWTAuth)
 	accounts.POST("", handlers.CreateAccount, authMiddleware.APIKeyAuth)
 	accounts.PUT("/:id", handlers.UpdateAccount, authMiddleware.APIKeyAuth)
 	accounts.DELETE("/:id", handlers.DeleteAccount, authMiddleware.APIKeyAuth)
@@ -138,6 +139,7 @@ func main() {
 	// Devices routes
 	devices := v1.Group("/devices")
 	devices.GET("/ping", handlers.DevicesPing)
+	devices.GET("/:id", handlers.GetDevice, authMiddleware.JWTAuth)
 	devices.POST("", handlers.AddDevice, authMiddleware.APIKeyAuth)
 	devices.PUT("/:id", handlers.UpdateDevice, authMiddleware.APIKeyAuth)
 	devices.DELETE("/:id", handlers.DeleteDevice, authMiddleware.APIKeyAuth)
@@ -151,6 +153,8 @@ func main() {
 	// Categories routes
 	categories := v1.Group("/categories")
 	categories.GET("/ping", handlers.CategoriesPing)
+	categories.GET("/default", handlers.GetDefaultCategories, authMiddleware.APIKeyAuth)
+	categories.GET("", handlers.GetCategories, authMiddleware.JWTAuth)
 	categories.POST("", handlers.CreateCategory, authMiddleware.APIKeyAuth)
 	categories.DELETE("/:id", handlers.DeleteCategory, authMiddleware.APIKeyAuth)
 	categories.PATCH("/:id/name", handlers.UpdateCategoryName, authMiddleware.APIKeyAuth)
@@ -162,6 +166,8 @@ func main() {
 	// Payment Sources routes
 	paymentSources := v1.Group("/paymentSources")
 	paymentSources.GET("/ping", handlers.PaymentSourcesPing)
+	paymentSources.GET("/default", handlers.GetDefaultPaymentSources, authMiddleware.APIKeyAuth)
+	paymentSources.GET("", handlers.GetUserPaymentSources, authMiddleware.JWTAuth)
 	paymentSources.POST("", handlers.CreatePaymentSource, authMiddleware.APIKeyAuth)
 	paymentSources.DELETE("/:id", handlers.DeletePaymentSource, authMiddleware.APIKeyAuth)
 	paymentSources.PATCH("/:id/name", handlers.UpdatePaymentSourceName, authMiddleware.APIKeyAuth)
@@ -173,6 +179,8 @@ func main() {
 	// Transactions routes
 	transactions := v1.Group("/transactions")
 	transactions.GET("/ping", handlers.TransactionsPing)
+	transactions.GET("", handlers.GetUserTransactions, authMiddleware.JWTAuth)
+	transactions.GET("/:id", handlers.GetTransaction, authMiddleware.JWTAuth)
 	transactions.POST("", handlers.AddTransaction, authMiddleware.APIKeyAuth)
 	transactions.PUT("/:id", handlers.UpdateTransaction, authMiddleware.APIKeyAuth)
 	transactions.DELETE("/:id", handlers.DeleteTransaction, authMiddleware.APIKeyAuth)

@@ -15,6 +15,36 @@ func DevicesPing(c echo.Context) error {
 	return c.JSON(http.StatusOK, map[string]string{"message": response})
 }
 
+// GetDevice handles GET request to retrieve a device by ID
+func GetDevice(c echo.Context) error {
+	log.Debugf("GetDevice handler called")
+
+	// Get user ID from context (set by JWT middleware)
+	userID, ok := c.Get("userId").(string)
+	if !ok || userID == "" {
+		log.Errorf("User ID not found in context")
+		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "Unauthorized"})
+	}
+
+	deviceID := c.Param("deviceId")
+	if deviceID == "" {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "Device ID is required"})
+	}
+
+	// Call service to get device
+	device, err := services.GetDevice(deviceID, userID)
+	if err != nil {
+		log.Errorf("Error retrieving device: %v", err)
+		if err.Error() == "device does not belong to this user" {
+			return c.JSON(http.StatusForbidden, map[string]string{"error": err.Error()})
+		}
+		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Failed to retrieve device"})
+	}
+
+	log.Infof("Device retrieved successfully: %s", deviceID)
+	return c.JSON(http.StatusOK, device)
+}
+
 // AddDevice handles POST request to add a new device
 func AddDevice(c echo.Context) error {
 	log.Debugf("AddDevice handler called")

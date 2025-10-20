@@ -15,6 +15,43 @@ func CategoriesPing(c echo.Context) error {
 	return c.JSON(http.StatusOK, map[string]string{"message": response})
 }
 
+// GetDefaultCategories handles GET request to retrieve default categories
+func GetDefaultCategories(c echo.Context) error {
+	log.Debugf("GetDefaultCategories handler called")
+
+	// Call service to get default categories
+	categories, err := services.GetDefaultCategories()
+	if err != nil {
+		log.Errorf("Error retrieving default categories: %v", err)
+		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Failed to retrieve default categories"})
+	}
+
+	log.Infof("Default categories retrieved successfully, count: %d", len(categories))
+	return c.JSON(http.StatusOK, categories)
+}
+
+// GetCategories handles GET request to retrieve user's categories and default categories
+func GetCategories(c echo.Context) error {
+	log.Debugf("GetCategories handler called")
+
+	// Get user ID from context (set by JWT middleware)
+	userID, ok := c.Get("userId").(string)
+	if !ok || userID == "" {
+		log.Errorf("User ID not found in context")
+		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "Unauthorized"})
+	}
+
+	// Call service to get categories
+	categories, err := services.GetCategories(userID)
+	if err != nil {
+		log.Errorf("Error retrieving categories: %v", err)
+		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Failed to retrieve categories"})
+	}
+
+	log.Infof("Categories retrieved successfully for user %s, count: %d", userID, len(categories))
+	return c.JSON(http.StatusOK, categories)
+}
+
 // CreateCategory handles POST request to create a new category
 func CreateCategory(c echo.Context) error {
 	log.Debugf("CreateCategory handler called")

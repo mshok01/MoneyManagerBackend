@@ -1,11 +1,14 @@
 package services
 
 import (
+	"encoding/json"
 	"errors"
 	"slices"
 	"time"
 
+	"github.com/moneymanager/moneymanager-backend/conf"
 	"github.com/moneymanager/moneymanager-backend/dto"
+	"github.com/moneymanager/moneymanager-backend/mmdb"
 	"github.com/moneymanager/moneymanager-backend/models"
 	"github.com/moneymanager/moneymanager-backend/stores"
 	"github.com/moneymanager/moneymanager-backend/utils"
@@ -14,6 +17,77 @@ import (
 
 func PaymentSourcesPing() string {
 	return "pong! from payment sources service"
+}
+
+// GetDefaultPaymentSources retrieves all default payment sources
+func GetDefaultPaymentSources() ([]*models.PaymentSource, error) {
+	log.Debugf("GetDefaultPaymentSources service called")
+
+	// Query for payment sources where IsDefault = true and IsActive = 1
+	criteria := []mmdb.Criterion{
+		{Field: "IsDefault", Value: true, Operator: "=="},
+		{Field: "IsActive", Value: 1, Operator: "=="},
+	}
+
+	rows, err := mmdb.GetByMultipleCriteria(conf.TABLE_PAYMENTSOURCES, criteria)
+	if err != nil {
+		log.Errorf("Error retrieving default payment sources: %v", err)
+		return nil, err
+	}
+
+	// Convert list.List to []*models.PaymentSource
+	var paymentSources []*models.PaymentSource
+	for e := rows.Front(); e != nil; e = e.Next() {
+		ps := &models.PaymentSource{}
+		// Convert map to PaymentSource struct
+		if data, ok := e.Value.(map[string]interface{}); ok {
+			// Use JSON marshaling to convert map to struct
+			jsonData, _ := json.Marshal(data)
+			json.Unmarshal(jsonData, ps)
+			paymentSources = append(paymentSources, ps)
+		}
+	}
+
+	log.Debugf("Default payment sources retrieved successfully, count: %d", len(paymentSources))
+	return paymentSources, nil
+}
+
+// GetUserPaymentSources retrieves all payment sources accessible to a user (user's payment sources + default payment sources)
+func GetUserPaymentSources(userID string) ([]*models.PaymentSource, error) {
+	log.Debugf("GetUserPaymentSources service called for userID: %s", userID)
+
+	if userID == "" {
+		return nil, errors.New("user ID cannot be empty")
+	}
+
+	// Query for all active payment sources
+	rows, err := mmdb.GetRecordsGivenCondition(conf.TABLE_PAYMENTSOURCES, "IsActive", 1, "==")
+	if err != nil {
+		log.Errorf("Error retrieving payment sources: %v", err)
+		return nil, err
+	}
+
+	// Convert list.List to []*models.PaymentSource and filter
+	var userPaymentSources []*models.PaymentSource
+	for e := rows.Front(); e != nil; e = e.Next() {
+		ps := &models.PaymentSource{}
+		// Convert map to PaymentSource struct
+		if data, ok := e.Value.(map[string]interface{}); ok {
+			// Use JSON marshaling to convert map to struct
+			jsonData, _ := json.Marshal(data)
+			json.Unmarshal(jsonData, ps)
+
+			// Filter payment sources that are either:
+			// 1. Default payment sources (IsDefault = true)
+			// 2. Payment sources where user is in AccessTo list
+			if ps.IsDefault || slices.Contains(ps.AccessTo, userID) {
+				userPaymentSources = append(userPaymentSources, ps)
+			}
+		}
+	}
+
+	log.Debugf("Payment sources retrieved successfully for user %s, count: %d", userID, len(userPaymentSources))
+	return userPaymentSources, nil
 }
 
 // CreatePaymentSource creates a new payment source and stores it in Firestore

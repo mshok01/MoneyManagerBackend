@@ -15,6 +15,43 @@ func PaymentSourcesPing(c echo.Context) error {
 	return c.JSON(http.StatusOK, map[string]string{"message": response})
 }
 
+// GetDefaultPaymentSources handles GET request to retrieve default payment sources
+func GetDefaultPaymentSources(c echo.Context) error {
+	log.Debugf("GetDefaultPaymentSources handler called")
+
+	// Call service to get default payment sources
+	paymentSources, err := services.GetDefaultPaymentSources()
+	if err != nil {
+		log.Errorf("Error retrieving default payment sources: %v", err)
+		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Failed to retrieve default payment sources"})
+	}
+
+	log.Infof("Default payment sources retrieved successfully, count: %d", len(paymentSources))
+	return c.JSON(http.StatusOK, paymentSources)
+}
+
+// GetUserPaymentSources handles GET request to retrieve user's payment sources
+func GetUserPaymentSources(c echo.Context) error {
+	log.Debugf("GetUserPaymentSources handler called")
+
+	// Get user ID from context (set by JWT middleware)
+	userID, ok := c.Get("userId").(string)
+	if !ok || userID == "" {
+		log.Errorf("User ID not found in context")
+		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "Unauthorized"})
+	}
+
+	// Call service to get payment sources
+	paymentSources, err := services.GetUserPaymentSources(userID)
+	if err != nil {
+		log.Errorf("Error retrieving payment sources: %v", err)
+		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Failed to retrieve payment sources"})
+	}
+
+	log.Infof("Payment sources retrieved successfully for user %s, count: %d", userID, len(paymentSources))
+	return c.JSON(http.StatusOK, paymentSources)
+}
+
 // CreatePaymentSource handles POST request to create a new payment source
 func CreatePaymentSource(c echo.Context) error {
 	log.Debugf("CreatePaymentSource handler called")

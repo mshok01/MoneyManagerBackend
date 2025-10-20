@@ -68,6 +68,36 @@ func CreateAccount(req *dto.AccountCreateRequest, createdByUserID string) (*mode
 	return account, nil
 }
 
+// GetAccount retrieves an account by ID, verifying user is a member
+func GetAccount(accountID string, userID string) (*models.Account, error) {
+	log.Debugf("GetAccount service called with accountID: %s, userID: %s", accountID, userID)
+
+	if accountID == "" {
+		return nil, errors.New("account ID cannot be empty")
+	}
+	if userID == "" {
+		return nil, errors.New("user ID cannot be empty")
+	}
+
+	accountStore := stores.NewAccountStore()
+
+	// Retrieve the account
+	account, err := accountStore.GetAccount(accountID)
+	if err != nil {
+		log.Errorf("Error retrieving account %s: %v", accountID, err)
+		return nil, err
+	}
+
+	// Verify user is a member of the account
+	if !slices.Contains(account.Members, userID) {
+		log.Warnf("User %s is not a member of account %s", userID, accountID)
+		return nil, errors.New("user is not a member of this account")
+	}
+
+	log.Debugf("Account retrieved successfully: %s", accountID)
+	return account, nil
+}
+
 // UpdateAccount updates general account info (name, description, accountType)
 func UpdateAccount(accountID string, userID string, req *dto.AccountUpdateRequest) (*models.Account, error) {
 	log.Debugf("UpdateAccount service called with accountID: %s, userID: %s", accountID, userID)

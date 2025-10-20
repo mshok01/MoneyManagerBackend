@@ -1,11 +1,14 @@
 package services
 
 import (
+	"encoding/json"
 	"errors"
 	"slices"
 	"time"
 
+	"github.com/moneymanager/moneymanager-backend/conf"
 	"github.com/moneymanager/moneymanager-backend/dto"
+	"github.com/moneymanager/moneymanager-backend/mmdb"
 	"github.com/moneymanager/moneymanager-backend/models"
 	"github.com/moneymanager/moneymanager-backend/stores"
 	"github.com/moneymanager/moneymanager-backend/utils"
@@ -14,6 +17,78 @@ import (
 
 func CategoriesPing() string {
 	return "pong! from categories service"
+}
+
+// GetDefaultCategories retrieves all default categories
+func GetDefaultCategories() ([]*models.Category, error) {
+	log.Debugf("GetDefaultCategories service called")
+
+	// Query for categories where IsDefault = true and IsActive = 1
+	// Using mmdb.GetByMultipleCriteria for multiple conditions
+	criteria := []mmdb.Criterion{
+		{Field: "IsDefault", Value: true, Operator: "=="},
+		{Field: "IsActive", Value: 1, Operator: "=="},
+	}
+
+	rows, err := mmdb.GetByMultipleCriteria(conf.TABLE_CATEGORIES, criteria)
+	if err != nil {
+		log.Errorf("Error retrieving default categories: %v", err)
+		return nil, err
+	}
+
+	// Convert list.List to []*models.Category
+	var categories []*models.Category
+	for e := rows.Front(); e != nil; e = e.Next() {
+		cat := &models.Category{}
+		// Convert map to Category struct
+		if data, ok := e.Value.(map[string]interface{}); ok {
+			// Use JSON marshaling to convert map to struct
+			jsonData, _ := json.Marshal(data)
+			json.Unmarshal(jsonData, cat)
+			categories = append(categories, cat)
+		}
+	}
+
+	log.Debugf("Default categories retrieved successfully, count: %d", len(categories))
+	return categories, nil
+}
+
+// GetCategories retrieves all categories accessible to a user (user's categories + default categories)
+func GetCategories(userID string) ([]*models.Category, error) {
+	log.Debugf("GetCategories service called for userID: %s", userID)
+
+	if userID == "" {
+		return nil, errors.New("user ID cannot be empty")
+	}
+
+	// Query for all active categories
+	rows, err := mmdb.GetRecordsGivenCondition(conf.TABLE_CATEGORIES, "IsActive", 1, "==")
+	if err != nil {
+		log.Errorf("Error retrieving categories: %v", err)
+		return nil, err
+	}
+
+	// Convert list.List to []*models.Category and filter
+	var userCategories []*models.Category
+	for e := rows.Front(); e != nil; e = e.Next() {
+		cat := &models.Category{}
+		// Convert map to Category struct
+		if data, ok := e.Value.(map[string]interface{}); ok {
+			// Use JSON marshaling to convert map to struct
+			jsonData, _ := json.Marshal(data)
+			json.Unmarshal(jsonData, cat)
+
+			// Filter categories that are either:
+			// 1. Default categories (IsDefault = true)
+			// 2. Categories where user is in AccessTo list
+			if cat.IsDefault || slices.Contains(cat.AccessTo, userID) {
+				userCategories = append(userCategories, cat)
+			}
+		}
+	}
+
+	log.Debugf("Categories retrieved successfully for user %s, count: %d", userID, len(userCategories))
+	return userCategories, nil
 }
 
 // CreateCategory creates a new category and stores it in Firestore

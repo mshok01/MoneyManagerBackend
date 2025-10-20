@@ -36,8 +36,9 @@ func AnonymousAuth(req *dto.AnonymousAuthRequest) (*dto.AnonymousAuthResponse, e
 
 	// Step 2: Create user record
 	log.Debugf("Creating user record")
+	userId := utils.GenerateId()
 	userReq := &dto.CreateUserRequest{
-		ID:           req.User.ID,
+		ID:           userId,
 		Name:         req.User.Name,
 		Email:        req.User.Email,
 		ProfilePic:   req.User.ProfilePic,
@@ -67,8 +68,9 @@ func AnonymousAuth(req *dto.AnonymousAuthRequest) (*dto.AnonymousAuthResponse, e
 	// Step 4: Create device record
 	log.Debugf("Creating device record")
 	now := time.Now().UTC().UnixMilli()
+	deviceId := utils.GenerateId()
 	deviceModel := &models.Device{
-		ID:                 req.Device.ID,
+		ID:                 deviceId,
 		PlatformType:       req.Device.PlatformType,
 		OS:                 req.Device.OS,
 		OSVersion:          req.Device.OSVersion,
@@ -86,11 +88,6 @@ func AnonymousAuth(req *dto.AnonymousAuthRequest) (*dto.AnonymousAuthResponse, e
 		TimezoneOffset:     req.Device.TimezoneOffset,
 		FCMToken:           req.FCMToken,
 		Version:            1,
-	}
-
-	// Generate device ID if not provided
-	if deviceModel.ID == "" {
-		deviceModel.ID = utils.GenerateId()
 	}
 
 	deviceStore := stores.NewDeviceStore()

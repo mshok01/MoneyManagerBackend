@@ -15,6 +15,36 @@ func AccountsPing(c echo.Context) error {
 	return c.JSON(http.StatusOK, map[string]string{"message": response})
 }
 
+// GetAccount handles GET request to retrieve an account by ID
+func GetAccount(c echo.Context) error {
+	log.Debugf("GetAccount handler called")
+
+	// Get user ID from context (set by JWT middleware)
+	userID, ok := c.Get("userId").(string)
+	if !ok || userID == "" {
+		log.Errorf("User ID not found in context")
+		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "Unauthorized"})
+	}
+
+	accountID := c.Param("id")
+	if accountID == "" {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "Account ID is required"})
+	}
+
+	// Call service to get account
+	account, err := services.GetAccount(accountID, userID)
+	if err != nil {
+		log.Errorf("Error retrieving account: %v", err)
+		if err.Error() == "user is not a member of this account" {
+			return c.JSON(http.StatusForbidden, map[string]string{"error": err.Error()})
+		}
+		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Failed to retrieve account"})
+	}
+
+	log.Infof("Account retrieved successfully: %s", accountID)
+	return c.JSON(http.StatusOK, account)
+}
+
 // CreateAccount handles POST request to create a new account
 func CreateAccount(c echo.Context) error {
 	log.Debugf("CreateAccount handler called")

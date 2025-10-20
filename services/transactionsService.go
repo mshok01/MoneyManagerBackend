@@ -1,10 +1,14 @@
 package services
 
 import (
+	"encoding/json"
 	"errors"
+	"slices"
 	"time"
 
+	"github.com/moneymanager/moneymanager-backend/conf"
 	"github.com/moneymanager/moneymanager-backend/dto"
+	"github.com/moneymanager/moneymanager-backend/mmdb"
 	"github.com/moneymanager/moneymanager-backend/models"
 	"github.com/moneymanager/moneymanager-backend/stores"
 	"github.com/moneymanager/moneymanager-backend/utils"
@@ -13,6 +17,108 @@ import (
 
 func TransactionsPing() string {
 	return "pong! from transactions service"
+}
+
+// GetUserTransactions retrieves all transactions for a user (from all accounts they're members of)
+func GetUserTransactions(userID string) ([]*models.Transaction, error) {
+	log.Debugf("GetUserTransactions service called for userID: %s", userID)
+
+	if userID == "" {
+		return nil, errors.New("user ID cannot be empty")
+	}
+
+	// First, get all accounts the user is a member of
+	// Query all active accounts and filter by Members array
+	accountRows, err := mmdb.GetRecordsGivenCondition(conf.TABLE_ACCOUNTS, "IsActive", 1, "==")
+	if err != nil {
+		log.Errorf("Error retrieving accounts: %v", err)
+		return nil, err
+	}
+
+	// Collect all account IDs where user is a member
+	var accountIDs []string
+	for e := accountRows.Front(); e != nil; e = e.Next() {
+		account := &models.Account{}
+		if data, ok := e.Value.(map[string]interface{}); ok {
+			jsonData, _ := json.Marshal(data)
+			json.Unmarshal(jsonData, account)
+
+			// Check if user is a member of this account
+			if slices.Contains(account.Members, userID) {
+				accountIDs = append(accountIDs, account.ID)
+			}
+		}
+	}
+
+	if len(accountIDs) == 0 {
+		log.Debugf("User %s is not a member of any accounts", userID)
+		return []*models.Transaction{}, nil
+	}
+
+	// Query transactions for all these accounts
+	// We need to get all active transactions and filter by account ID
+	rows, err := mmdb.GetRecordsGivenCondition(conf.TABLE_TRANSACTIONS, "IsActive", 1, "==")
+	if err != nil {
+		log.Errorf("Error retrieving transactions: %v", err)
+		return nil, err
+	}
+
+	// Convert list.List to []*models.Transaction and filter by account
+	var userTransactions []*models.Transaction
+	for e := rows.Front(); e != nil; e = e.Next() {
+		txn := &models.Transaction{}
+		// Convert map to Transaction struct
+		if data, ok := e.Value.(map[string]interface{}); ok {
+			// Use JSON marshaling to convert map to struct
+			jsonData, _ := json.Marshal(data)
+			json.Unmarshal(jsonData, txn)
+
+			// Only include transactions from accounts the user is a member of
+			if slices.Contains(accountIDs, txn.AccountID) {
+				userTransactions = append(userTransactions, txn)
+			}
+		}
+	}
+
+	log.Debugf("Transactions retrieved successfully for user %s, count: %d", userID, len(userTransactions))
+	return userTransactions, nil
+}
+
+// GetTransaction retrieves a specific transaction if the user has access to it
+func GetTransaction(transactionID string, userID string) (*models.Transaction, error) {
+	log.Debugf("GetTransaction service called for transactionID: %s, userID: %s", transactionID, userID)
+
+	if transactionID == "" {
+		return nil, errors.New("transaction ID cannot be empty")
+	}
+	if userID == "" {
+		return nil, errors.New("user ID cannot be empty")
+	}
+
+	// Get the transaction
+	transactionStore := stores.NewTransactionStore()
+	transaction, err := transactionStore.GetTransaction(transactionID)
+	if err != nil {
+		log.Errorf("Error retrieving transaction %s: %v", transactionID, err)
+		return nil, errors.New("transaction not found")
+	}
+
+	// Verify user has access to this transaction's account
+	accountStore := stores.NewAccountStore()
+	account, err := accountStore.GetAccount(transaction.AccountID)
+	if err != nil {
+		log.Errorf("Error retrieving account %s: %v", transaction.AccountID, err)
+		return nil, errors.New("transaction not found")
+	}
+
+	// Check if user is a member of the account
+	if !slices.Contains(account.Members, userID) {
+		log.Warnf("User %s does not have access to transaction %s", userID, transactionID)
+		return nil, errors.New("user does not have access to this transaction")
+	}
+
+	log.Debugf("Transaction %s retrieved successfully for user %s", transactionID, userID)
+	return transaction, nil
 }
 
 // AddTransaction creates a new transaction and stores it in Firestore

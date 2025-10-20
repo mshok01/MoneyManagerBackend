@@ -1,5 +1,17 @@
 package services
 
+import (
+	"errors"
+	"slices"
+	"time"
+
+	"github.com/moneymanager/moneymanager-backend/dto"
+	"github.com/moneymanager/moneymanager-backend/models"
+	"github.com/moneymanager/moneymanager-backend/stores"
+	"github.com/moneymanager/moneymanager-backend/utils"
+	log "github.com/sirupsen/logrus"
+)
+
 // / constants for invitation actions
 const (
 	InvitationActionNoAction = 0
@@ -13,6 +25,523 @@ const GROUP_DESCRIPTION_MAX_LENGTH = 200
 
 func AccountsPing() string {
 	return "pong! from accounts service"
+}
+
+// CreateAccount creates a new account and stores it in Firestore
+func CreateAccount(req *dto.AccountCreateRequest, createdByUserID string) (*models.Account, error) {
+	log.Debugf("CreateAccount service called with request: %+v", req)
+
+	// Generate ID
+	accountID := utils.GenerateId()
+
+	// Get current timestamp in milliseconds
+	now := time.Now().UTC().UnixMilli()
+
+	// Create account model with creator as member and admin
+	account := &models.Account{
+		ID:               accountID,
+		Name:             req.Name,
+		Description:      req.Description,
+		Pic:              req.Pic,
+		IsActive:         1, // Default to active
+		CreatedBy:        createdByUserID,
+		CreatedAt:        now,
+		UpdatedAt:        now,
+		Members:          []string{createdByUserID},
+		Admins:           []string{createdByUserID},
+		BaseCurrency:     req.BaseCurrency,
+		BaseCurrencyName: req.BaseCurrencyName,
+		AccountType:      req.AccountType,
+		MembersJoinedAt:  map[string]int64{createdByUserID: now},
+		Version:          1,
+	}
+
+	// Save to Firestore using the store
+	accountStore := stores.NewAccountStore()
+	err := accountStore.SaveAccount(account)
+	if err != nil {
+		log.Errorf("Error saving account to Firestore: %v", err)
+		return nil, err
+	}
+
+	log.Debugf("Account created successfully with ID: %s", accountID)
+	return account, nil
+}
+
+// UpdateAccount updates general account info (name, description, accountType)
+func UpdateAccount(accountID string, userID string, req *dto.AccountUpdateRequest) (*models.Account, error) {
+	log.Debugf("UpdateAccount service called with accountID: %s, userID: %s", accountID, userID)
+
+	accountStore := stores.NewAccountStore()
+
+	// Verify user is admin
+	account, err := accountStore.GetAccount(accountID)
+	if err != nil {
+		log.Errorf("Error retrieving account %s: %v", accountID, err)
+		return nil, err
+	}
+
+	if !slices.Contains(account.Admins, userID) {
+		log.Warnf("User %s is not an admin of account %s", userID, accountID)
+		return nil, errors.New("user is not an admin of this account")
+	}
+
+	// Update fields
+	if req.Name != "" {
+		account.Name = req.Name
+	}
+	if req.Description != "" {
+		account.Description = req.Description
+	}
+	if req.AccountType > 0 {
+		account.AccountType = req.AccountType
+	}
+
+	account.UpdatedAt = time.Now().UTC().UnixMilli()
+	account.Version++
+
+	err = accountStore.UpdateAccount(account)
+	if err != nil {
+		log.Errorf("Error updating account %s: %v", accountID, err)
+		return nil, err
+	}
+
+	log.Infof("Account %s updated by user %s", accountID, userID)
+	return account, nil
+}
+
+// DeleteAccount marks an account as inactive (only creator can delete)
+func DeleteAccount(accountID string, userID string) error {
+	log.Debugf("DeleteAccount service called with accountID: %s, userID: %s", accountID, userID)
+
+	accountStore := stores.NewAccountStore()
+
+	// Verify user is creator
+	account, err := accountStore.GetAccount(accountID)
+	if err != nil {
+		log.Errorf("Error retrieving account %s: %v", accountID, err)
+		return err
+	}
+
+	if account.CreatedBy != userID {
+		log.Warnf("User %s is not the creator of account %s", userID, accountID)
+		return errors.New("only the account creator can delete the account")
+	}
+
+	// Mark account as inactive and reset fields to default values
+	account.IsActive = 0 // 0 = inactive
+	account.Name = ""
+	account.Description = ""
+	account.Pic = ""
+	account.Members = []string{}
+	account.Admins = []string{}
+	account.UpdatedAt = time.Now().UTC().UnixMilli()
+	account.Version++
+
+	err = accountStore.UpdateAccount(account)
+	if err != nil {
+		log.Errorf("Error marking account as inactive %s: %v", accountID, err)
+		return err
+	}
+
+	log.Infof("Account %s marked as inactive by user %s", accountID, userID)
+	return nil
+}
+
+// UpdateAccountPic updates the profile picture
+func UpdateAccountPic(accountID string, userID string, pic string) (*models.Account, error) {
+	log.Debugf("UpdateAccountPic service called with accountID: %s, userID: %s", accountID, userID)
+
+	accountStore := stores.NewAccountStore()
+
+	// Verify user is admin
+	account, err := accountStore.GetAccount(accountID)
+	if err != nil {
+		log.Errorf("Error retrieving account %s: %v", accountID, err)
+		return nil, err
+	}
+
+	if !slices.Contains(account.Admins, userID) {
+		log.Warnf("User %s is not an admin of account %s", userID, accountID)
+		return nil, errors.New("user is not an admin of this account")
+	}
+
+	updatedAccount, err := accountStore.UpdateAccountPic(accountID, pic)
+	if err != nil {
+		log.Errorf("Error updating account pic %s: %v", accountID, err)
+		return nil, err
+	}
+
+	log.Infof("Account %s pic updated by user %s", accountID, userID)
+	return updatedAccount, nil
+}
+
+// UpdateAccountName updates the account name
+func UpdateAccountName(accountID string, userID string, name string) (*models.Account, error) {
+	log.Debugf("UpdateAccountName service called with accountID: %s, userID: %s, name: %s", accountID, userID, name)
+
+	if name == "" {
+		return nil, errors.New("account name cannot be empty")
+	}
+
+	accountStore := stores.NewAccountStore()
+
+	// Verify user is admin
+	account, err := accountStore.GetAccount(accountID)
+	if err != nil {
+		log.Errorf("Error retrieving account %s: %v", accountID, err)
+		return nil, err
+	}
+
+	if !slices.Contains(account.Admins, userID) {
+		log.Warnf("User %s is not an admin of account %s", userID, accountID)
+		return nil, errors.New("user is not an admin of this account")
+	}
+
+	updatedAccount, err := accountStore.UpdateAccountName(accountID, name)
+	if err != nil {
+		log.Errorf("Error updating account name %s: %v", accountID, err)
+		return nil, err
+	}
+
+	log.Infof("Account %s name updated by user %s", accountID, userID)
+	return updatedAccount, nil
+}
+
+// UpdateAccountDescription updates the account description
+func UpdateAccountDescription(accountID string, userID string, description string) (*models.Account, error) {
+	log.Debugf("UpdateAccountDescription service called with accountID: %s, userID: %s", accountID, userID)
+
+	accountStore := stores.NewAccountStore()
+
+	// Verify user is admin
+	account, err := accountStore.GetAccount(accountID)
+	if err != nil {
+		log.Errorf("Error retrieving account %s: %v", accountID, err)
+		return nil, err
+	}
+
+	if !slices.Contains(account.Admins, userID) {
+		log.Warnf("User %s is not an admin of account %s", userID, accountID)
+		return nil, errors.New("user is not an admin of this account")
+	}
+
+	updatedAccount, err := accountStore.UpdateAccountDescription(accountID, description)
+	if err != nil {
+		log.Errorf("Error updating account description %s: %v", accountID, err)
+		return nil, err
+	}
+
+	log.Infof("Account %s description updated by user %s", accountID, userID)
+	return updatedAccount, nil
+}
+
+// AddMember adds a new member to the account
+func AddMember(accountID string, userID string, newMemberID string) (*models.Account, error) {
+	log.Debugf("AddMember service called with accountID: %s, userID: %s, newMemberID: %s", accountID, userID, newMemberID)
+
+	if newMemberID == "" {
+		return nil, errors.New("new member ID cannot be empty")
+	}
+
+	accountStore := stores.NewAccountStore()
+
+	// Verify user is admin
+	account, err := accountStore.GetAccount(accountID)
+	if err != nil {
+		log.Errorf("Error retrieving account %s: %v", accountID, err)
+		return nil, err
+	}
+
+	if !slices.Contains(account.Admins, userID) {
+		log.Warnf("User %s is not an admin of account %s", userID, accountID)
+		return nil, errors.New("user is not an admin of this account")
+	}
+
+	// Check if already a member
+	if slices.Contains(account.Members, newMemberID) {
+		log.Warnf("User %s is already a member of account %s", newMemberID, accountID)
+		return nil, errors.New("user is already a member of this account")
+	}
+
+	// Add member
+	account.Members = append(account.Members, newMemberID)
+	now := time.Now().UTC().UnixMilli()
+
+	// Initialize MembersJoinedAt if nil
+	if account.MembersJoinedAt == nil {
+		account.MembersJoinedAt = make(map[string]int64)
+	}
+
+	// Record join time
+	if membersMap, ok := account.MembersJoinedAt.(map[string]any); ok {
+		membersMap[newMemberID] = now
+	} else {
+		// Create new map if conversion fails
+		newMap := make(map[string]int64)
+		newMap[newMemberID] = now
+		account.MembersJoinedAt = newMap
+	}
+
+	account.UpdatedAt = now
+	account.Version++
+
+	err = accountStore.UpdateAccount(account)
+	if err != nil {
+		log.Errorf("Error adding member to account %s: %v", accountID, err)
+		return nil, err
+	}
+
+	log.Infof("User %s added as member to account %s by user %s", newMemberID, accountID, userID)
+	return account, nil
+}
+
+// AddAdmin promotes a member to admin
+func AddAdmin(accountID string, userID string, newAdminID string) (*models.Account, error) {
+	log.Debugf("AddAdmin service called with accountID: %s, userID: %s, newAdminID: %s", accountID, userID, newAdminID)
+
+	if newAdminID == "" {
+		return nil, errors.New("new admin ID cannot be empty")
+	}
+
+	accountStore := stores.NewAccountStore()
+
+	// Verify user is admin
+	account, err := accountStore.GetAccount(accountID)
+	if err != nil {
+		log.Errorf("Error retrieving account %s: %v", accountID, err)
+		return nil, err
+	}
+
+	if !slices.Contains(account.Admins, userID) {
+		log.Warnf("User %s is not an admin of account %s", userID, accountID)
+		return nil, errors.New("user is not an admin of this account")
+	}
+
+	// Check if user is a member
+	if !slices.Contains(account.Members, newAdminID) {
+		log.Warnf("User %s is not a member of account %s", newAdminID, accountID)
+		return nil, errors.New("user must be a member before becoming an admin")
+	}
+
+	// Check if already an admin
+	if slices.Contains(account.Admins, newAdminID) {
+		log.Warnf("User %s is already an admin of account %s", newAdminID, accountID)
+		return nil, errors.New("user is already an admin of this account")
+	}
+
+	// Add admin
+	account.Admins = append(account.Admins, newAdminID)
+	account.UpdatedAt = time.Now().UTC().UnixMilli()
+	account.Version++
+
+	err = accountStore.UpdateAccount(account)
+	if err != nil {
+		log.Errorf("Error adding admin to account %s: %v", accountID, err)
+		return nil, err
+	}
+
+	log.Infof("User %s promoted to admin of account %s by user %s", newAdminID, accountID, userID)
+	return account, nil
+}
+
+// RemoveMember removes a member from the account
+func RemoveMember(accountID string, userID string, memberToRemoveID string) (*models.Account, error) {
+	log.Debugf("RemoveMember service called with accountID: %s, userID: %s, memberToRemoveID: %s", accountID, userID, memberToRemoveID)
+
+	if memberToRemoveID == "" {
+		return nil, errors.New("member ID cannot be empty")
+	}
+
+	accountStore := stores.NewAccountStore()
+
+	// Verify user is admin
+	account, err := accountStore.GetAccount(accountID)
+	if err != nil {
+		log.Errorf("Error retrieving account %s: %v", accountID, err)
+		return nil, err
+	}
+
+	if !slices.Contains(account.Admins, userID) {
+		log.Warnf("User %s is not an admin of account %s", userID, accountID)
+		return nil, errors.New("user is not an admin of this account")
+	}
+
+	// Check if user is a member
+	if !slices.Contains(account.Members, memberToRemoveID) {
+		log.Warnf("User %s is not a member of account %s", memberToRemoveID, accountID)
+		return nil, errors.New("user is not a member of this account")
+	}
+
+	// Cannot remove creator
+	if account.CreatedBy == memberToRemoveID {
+		log.Warnf("Cannot remove creator %s from account %s", memberToRemoveID, accountID)
+		return nil, errors.New("cannot remove the account creator")
+	}
+
+	// Remove from members
+	account.Members = slices.DeleteFunc(account.Members, func(s string) bool {
+		return s == memberToRemoveID
+	})
+
+	// Remove from admins if they are an admin
+	if slices.Contains(account.Admins, memberToRemoveID) {
+		account.Admins = slices.DeleteFunc(account.Admins, func(s string) bool {
+			return s == memberToRemoveID
+		})
+	}
+
+	account.UpdatedAt = time.Now().UTC().UnixMilli()
+	account.Version++
+
+	err = accountStore.UpdateAccount(account)
+	if err != nil {
+		log.Errorf("Error removing member from account %s: %v", accountID, err)
+		return nil, err
+	}
+
+	log.Infof("User %s removed from account %s by user %s", memberToRemoveID, accountID, userID)
+	return account, nil
+}
+
+// RemoveAdmin removes admin privileges from a member
+func RemoveAdmin(accountID string, userID string, adminToRemoveID string) (*models.Account, error) {
+	log.Debugf("RemoveAdmin service called with accountID: %s, userID: %s, adminToRemoveID: %s", accountID, userID, adminToRemoveID)
+
+	if adminToRemoveID == "" {
+		return nil, errors.New("admin ID cannot be empty")
+	}
+
+	accountStore := stores.NewAccountStore()
+
+	// Verify user is admin
+	account, err := accountStore.GetAccount(accountID)
+	if err != nil {
+		log.Errorf("Error retrieving account %s: %v", accountID, err)
+		return nil, err
+	}
+
+	if !slices.Contains(account.Admins, userID) {
+		log.Warnf("User %s is not an admin of account %s", userID, accountID)
+		return nil, errors.New("user is not an admin of this account")
+	}
+
+	// Check if user is an admin
+	if !slices.Contains(account.Admins, adminToRemoveID) {
+		log.Warnf("User %s is not an admin of account %s", adminToRemoveID, accountID)
+		return nil, errors.New("user is not an admin of this account")
+	}
+
+	// Cannot remove creator from admins
+	if account.CreatedBy == adminToRemoveID {
+		log.Warnf("Cannot remove creator %s from admins of account %s", adminToRemoveID, accountID)
+		return nil, errors.New("cannot remove the account creator from admins")
+	}
+
+	// Check if this is the last admin
+	if len(account.Admins) == 1 {
+		log.Warnf("Cannot remove last admin from account %s", accountID)
+		return nil, errors.New("cannot remove the last admin from the account")
+	}
+
+	// Remove from admins
+	account.Admins = slices.DeleteFunc(account.Admins, func(s string) bool {
+		return s == adminToRemoveID
+	})
+
+	account.UpdatedAt = time.Now().UTC().UnixMilli()
+	account.Version++
+
+	err = accountStore.UpdateAccount(account)
+	if err != nil {
+		log.Errorf("Error removing admin from account %s: %v", accountID, err)
+		return nil, err
+	}
+
+	log.Infof("User %s removed as admin from account %s by user %s", adminToRemoveID, accountID, userID)
+	return account, nil
+}
+
+// ExitAccount allows a member to exit/leave an account
+func ExitAccount(accountID string, userID string) error {
+	log.Debugf("ExitAccount service called with accountID: %s, userID: %s", accountID, userID)
+
+	accountStore := stores.NewAccountStore()
+
+	// Get account
+	account, err := accountStore.GetAccount(accountID)
+	if err != nil {
+		log.Errorf("Error retrieving account %s: %v", accountID, err)
+		return err
+	}
+
+	// Check if user is a member
+	if !slices.Contains(account.Members, userID) {
+		log.Warnf("User %s is not a member of account %s", userID, accountID)
+		return errors.New("user is not a member of this account")
+	}
+
+	// Cannot exit if creator
+	if account.CreatedBy == userID {
+		log.Warnf("Creator %s cannot exit account %s", userID, accountID)
+		return errors.New("account creator cannot exit the account")
+	}
+
+	// Remove from members
+	account.Members = slices.DeleteFunc(account.Members, func(s string) bool {
+		return s == userID
+	})
+
+	// Remove from admins if they are an admin
+	if slices.Contains(account.Admins, userID) {
+		account.Admins = slices.DeleteFunc(account.Admins, func(s string) bool {
+			return s == userID
+		})
+	}
+
+	account.UpdatedAt = time.Now().UTC().UnixMilli()
+	account.Version++
+
+	err = accountStore.UpdateAccount(account)
+	if err != nil {
+		log.Errorf("Error exiting account %s: %v", accountID, err)
+		return err
+	}
+
+	log.Infof("User %s exited account %s", userID, accountID)
+	return nil
+}
+
+// UpdateAccountCurrency updates the account currency
+func UpdateAccountCurrency(accountID string, userID string, baseCurrency string, baseCurrencyName string) (*models.Account, error) {
+	log.Debugf("UpdateAccountCurrency service called with accountID: %s, userID: %s", accountID, userID)
+
+	if baseCurrency == "" {
+		return nil, errors.New("base currency cannot be empty")
+	}
+
+	accountStore := stores.NewAccountStore()
+
+	// Verify user is admin
+	account, err := accountStore.GetAccount(accountID)
+	if err != nil {
+		log.Errorf("Error retrieving account %s: %v", accountID, err)
+		return nil, err
+	}
+
+	if !slices.Contains(account.Admins, userID) {
+		log.Warnf("User %s is not an admin of account %s", userID, accountID)
+		return nil, errors.New("user is not an admin of this account")
+	}
+
+	updatedAccount, err := accountStore.UpdateAccountBaseCurrency(accountID, baseCurrency, baseCurrencyName)
+	if err != nil {
+		log.Errorf("Error updating account currency %s: %v", accountID, err)
+		return nil, err
+	}
+
+	log.Infof("Account %s currency updated by user %s", accountID, userID)
+	return updatedAccount, nil
 }
 
 // func CreateGroup(row *models.Group) error {

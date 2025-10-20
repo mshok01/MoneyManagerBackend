@@ -91,6 +91,18 @@ func main() {
 	// Accounts routes
 	accounts := v1.Group("/accounts")
 	accounts.GET("/ping", handlers.AccountsPing)
+	accounts.POST("", handlers.CreateAccount, authMiddleware.APIKeyAuth)
+	accounts.PUT("/:id", handlers.UpdateAccount, authMiddleware.APIKeyAuth)
+	accounts.DELETE("/:id", handlers.DeleteAccount, authMiddleware.APIKeyAuth)
+	accounts.PATCH("/:id/pic", handlers.UpdateAccountPic, authMiddleware.APIKeyAuth)
+	accounts.PATCH("/:id/name", handlers.UpdateAccountName, authMiddleware.APIKeyAuth)
+	accounts.PATCH("/:id/description", handlers.UpdateAccountDescription, authMiddleware.APIKeyAuth)
+	accounts.POST("/:id/members", handlers.AddMember, authMiddleware.APIKeyAuth)
+	accounts.POST("/:id/admins", handlers.AddAdmin, authMiddleware.APIKeyAuth)
+	accounts.DELETE("/:id/members/:userId", handlers.RemoveMember, authMiddleware.APIKeyAuth)
+	accounts.DELETE("/:id/admins/:userId", handlers.RemoveAdmin, authMiddleware.APIKeyAuth)
+	accounts.DELETE("/:id/exit", handlers.ExitAccount, authMiddleware.APIKeyAuth)
+	accounts.PATCH("/:id/currency", handlers.UpdateAccountCurrency, authMiddleware.APIKeyAuth)
 
 	// Devices routes
 	devices := v1.Group("/devices")

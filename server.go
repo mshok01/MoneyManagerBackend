@@ -142,6 +142,14 @@ func main() {
 	// Transactions routes
 	transactions := v1.Group("/transactions")
 	transactions.GET("/ping", handlers.TransactionsPing)
+	transactions.POST("", handlers.AddTransaction, authMiddleware.APIKeyAuth)
+	transactions.PUT("/:id", handlers.UpdateTransaction, authMiddleware.APIKeyAuth)
+	transactions.DELETE("/:id", handlers.DeleteTransaction, authMiddleware.APIKeyAuth)
+	transactions.PATCH("/:id/categoryId", handlers.UpdateCategoryId, authMiddleware.APIKeyAuth)
+	transactions.PATCH("/:id/amount", handlers.UpdateAmount, authMiddleware.APIKeyAuth)
+	transactions.PATCH("/:id/description", handlers.UpdateDescription, authMiddleware.APIKeyAuth)
+	transactions.PATCH("/:id/type", handlers.UpdateType, authMiddleware.APIKeyAuth)
+	transactions.PATCH("/:id/transactionDate", handlers.UpdateTransactionDate, authMiddleware.APIKeyAuth)
 
 	// Start server
 	PORT := os.Getenv("PORT")

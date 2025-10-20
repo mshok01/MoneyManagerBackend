@@ -100,6 +100,12 @@ func main() {
 	categories := v1.Group("/categories")
 	categories.GET("/ping", handlers.CategoriesPing)
 	categories.POST("", handlers.CreateCategory, authMiddleware.APIKeyAuth)
+	categories.DELETE("/:id", handlers.DeleteCategory, authMiddleware.APIKeyAuth)
+	categories.PATCH("/:id/name", handlers.UpdateCategoryName, authMiddleware.APIKeyAuth)
+	categories.PATCH("/:id/description", handlers.UpdateCategoryDescription, authMiddleware.APIKeyAuth)
+	categories.PATCH("/:id/icon", handlers.UpdateCategoryIcon, authMiddleware.APIKeyAuth)
+	categories.PATCH("/:id/color", handlers.UpdateCategoryColor, authMiddleware.APIKeyAuth)
+	categories.PATCH("/:id/accessTo", handlers.UpdateCategoryAccessTo, authMiddleware.APIKeyAuth)
 
 	// Payment Sources routes
 	paymentSources := v1.Group("/paymentSources")

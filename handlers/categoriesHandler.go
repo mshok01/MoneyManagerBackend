@@ -44,3 +44,202 @@ func CreateCategory(c echo.Context) error {
 	log.Infof("Category created successfully: %s", category.ID)
 	return c.JSON(http.StatusCreated, category)
 }
+
+// DeleteCategory handles DELETE request to mark a category as inactive
+func DeleteCategory(c echo.Context) error {
+	log.Debugf("DeleteCategory handler called")
+
+	// Get categoryId from URL parameter
+	categoryID := c.Param("id")
+	if categoryID == "" {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "Category ID is required"})
+	}
+
+	// Parse request body to get userId
+	req := new(dto.DeleteCategoryRequest)
+	if err := c.Bind(req); err != nil {
+		log.Errorf("Error binding request: %v", err)
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "Invalid request body"})
+	}
+
+	// Validate userId
+	if req.UserID == "" {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "User ID is required"})
+	}
+
+	// Call service to delete category
+	category, err := services.DeleteCategory(categoryID, req.UserID)
+	if err != nil {
+		log.Errorf("Error deleting category: %v", err)
+		if err.Error() == "user does not have access to this category" {
+			return c.JSON(http.StatusForbidden, map[string]string{"error": err.Error()})
+		}
+		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Failed to delete category"})
+	}
+
+	log.Infof("Category deleted successfully: %s", category.ID)
+	return c.JSON(http.StatusOK, category)
+}
+
+// UpdateCategoryName handles PATCH request to update category name
+func UpdateCategoryName(c echo.Context) error {
+	log.Debugf("UpdateCategoryName handler called")
+
+	categoryID := c.Param("id")
+	if categoryID == "" {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "Category ID is required"})
+	}
+
+	req := new(dto.UpdateCategoryNameRequest)
+	if err := c.Bind(req); err != nil {
+		log.Errorf("Error binding request: %v", err)
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "Invalid request body"})
+	}
+
+	if req.UserID == "" {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "User ID is required"})
+	}
+	if req.Name == "" {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "Name is required"})
+	}
+
+	category, err := services.UpdateCategoryName(categoryID, req.UserID, req.Name)
+	if err != nil {
+		log.Errorf("Error updating category name: %v", err)
+		if err.Error() == "user does not have access to this category" {
+			return c.JSON(http.StatusForbidden, map[string]string{"error": err.Error()})
+		}
+		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Failed to update category name"})
+	}
+
+	log.Infof("Category name updated successfully: %s", category.ID)
+	return c.JSON(http.StatusOK, category)
+}
+
+// UpdateCategoryDescription handles PATCH request to update category description
+func UpdateCategoryDescription(c echo.Context) error {
+	log.Debugf("UpdateCategoryDescription handler called")
+
+	categoryID := c.Param("id")
+	if categoryID == "" {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "Category ID is required"})
+	}
+
+	req := new(dto.UpdateCategoryDescriptionRequest)
+	if err := c.Bind(req); err != nil {
+		log.Errorf("Error binding request: %v", err)
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "Invalid request body"})
+	}
+
+	if req.UserID == "" {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "User ID is required"})
+	}
+
+	category, err := services.UpdateCategoryDescription(categoryID, req.UserID, req.Description)
+	if err != nil {
+		log.Errorf("Error updating category description: %v", err)
+		if err.Error() == "user does not have access to this category" {
+			return c.JSON(http.StatusForbidden, map[string]string{"error": err.Error()})
+		}
+		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Failed to update category description"})
+	}
+
+	log.Infof("Category description updated successfully: %s", category.ID)
+	return c.JSON(http.StatusOK, category)
+}
+
+// UpdateCategoryIcon handles PATCH request to update category icon
+func UpdateCategoryIcon(c echo.Context) error {
+	log.Debugf("UpdateCategoryIcon handler called")
+
+	categoryID := c.Param("id")
+	if categoryID == "" {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "Category ID is required"})
+	}
+
+	req := new(dto.UpdateCategoryIconRequest)
+	if err := c.Bind(req); err != nil {
+		log.Errorf("Error binding request: %v", err)
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "Invalid request body"})
+	}
+
+	if req.UserID == "" {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "User ID is required"})
+	}
+
+	category, err := services.UpdateCategoryIcon(categoryID, req.UserID, req.Icon)
+	if err != nil {
+		log.Errorf("Error updating category icon: %v", err)
+		if err.Error() == "user does not have access to this category" {
+			return c.JSON(http.StatusForbidden, map[string]string{"error": err.Error()})
+		}
+		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Failed to update category icon"})
+	}
+
+	log.Infof("Category icon updated successfully: %s", category.ID)
+	return c.JSON(http.StatusOK, category)
+}
+
+// UpdateCategoryColor handles PATCH request to update category color
+func UpdateCategoryColor(c echo.Context) error {
+	log.Debugf("UpdateCategoryColor handler called")
+
+	categoryID := c.Param("id")
+	if categoryID == "" {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "Category ID is required"})
+	}
+
+	req := new(dto.UpdateCategoryColorRequest)
+	if err := c.Bind(req); err != nil {
+		log.Errorf("Error binding request: %v", err)
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "Invalid request body"})
+	}
+
+	if req.UserID == "" {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "User ID is required"})
+	}
+
+	category, err := services.UpdateCategoryColor(categoryID, req.UserID, req.Color)
+	if err != nil {
+		log.Errorf("Error updating category color: %v", err)
+		if err.Error() == "user does not have access to this category" {
+			return c.JSON(http.StatusForbidden, map[string]string{"error": err.Error()})
+		}
+		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Failed to update category color"})
+	}
+
+	log.Infof("Category color updated successfully: %s", category.ID)
+	return c.JSON(http.StatusOK, category)
+}
+
+// UpdateCategoryAccessTo handles PATCH request to update category accessTo
+func UpdateCategoryAccessTo(c echo.Context) error {
+	log.Debugf("UpdateCategoryAccessTo handler called")
+
+	categoryID := c.Param("id")
+	if categoryID == "" {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "Category ID is required"})
+	}
+
+	req := new(dto.UpdateCategoryAccessToRequest)
+	if err := c.Bind(req); err != nil {
+		log.Errorf("Error binding request: %v", err)
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "Invalid request body"})
+	}
+
+	if req.UserID == "" {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "User ID is required"})
+	}
+
+	category, err := services.UpdateCategoryAccessTo(categoryID, req.UserID, req.AccessTo)
+	if err != nil {
+		log.Errorf("Error updating category accessTo: %v", err)
+		if err.Error() == "user does not have access to this category" {
+			return c.JSON(http.StatusForbidden, map[string]string{"error": err.Error()})
+		}
+		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Failed to update category accessTo"})
+	}
+
+	log.Infof("Category accessTo updated successfully: %s", category.ID)
+	return c.JSON(http.StatusOK, category)
+}

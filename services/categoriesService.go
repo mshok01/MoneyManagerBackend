@@ -1,12 +1,13 @@
 package services
 
 import (
+	"errors"
+	"slices"
 	"time"
 
-	"github.com/moneymanager/moneymanager-backend/conf"
 	"github.com/moneymanager/moneymanager-backend/dto"
-	"github.com/moneymanager/moneymanager-backend/mmdb"
 	"github.com/moneymanager/moneymanager-backend/models"
+	"github.com/moneymanager/moneymanager-backend/stores"
 	"github.com/moneymanager/moneymanager-backend/utils"
 	log "github.com/sirupsen/logrus"
 )
@@ -28,6 +29,12 @@ func CreateCategory(req *dto.CategoryCreateRequest) (*models.Category, error) {
 	// Get current timestamp in milliseconds
 	now := time.Now().UTC().UnixMilli()
 
+	// Initialize AccessTo as empty slice if not provided
+	accessTo := req.AccessTo
+	if accessTo == nil {
+		accessTo = []string{}
+	}
+
 	// Create category model
 	category := &models.Category{
 		ID:           categoryID,
@@ -39,13 +46,14 @@ func CreateCategory(req *dto.CategoryCreateRequest) (*models.Category, error) {
 		CreatedBy:    req.CreatedBy, // User ID creating this category (empty = default category)
 		CreatedAt:    now,
 		UpdatedAt:    now,
-		AccessTo:     req.AccessTo,
+		AccessTo:     accessTo,
 		CategoryType: req.CategoryType,
 		IsDefault:    req.IsDefault,
 	}
 
-	// Save to Firestore
-	err := mmdb.Save(conf.TABLE_CATEGORIES, categoryID, category)
+	// Save to Firestore using the store (which handles version initialization)
+	categoryStore := stores.NewCategoryStore()
+	err := categoryStore.SaveCategory(category)
 	if err != nil {
 		log.Errorf("Error saving category to Firestore: %v", err)
 		return nil, err
@@ -53,4 +61,184 @@ func CreateCategory(req *dto.CategoryCreateRequest) (*models.Category, error) {
 
 	log.Debugf("Category created successfully with ID: %s", categoryID)
 	return category, nil
+}
+
+// DeleteCategory marks a category as inactive if the user has access to it
+func DeleteCategory(categoryID string, userID string) (*models.Category, error) {
+	log.Debugf("DeleteCategory service called with categoryID: %s, userID: %s", categoryID, userID)
+
+	// Get the category store
+	categoryStore := stores.NewCategoryStore()
+
+	// Retrieve the category
+	category, err := categoryStore.GetCategory(categoryID)
+	if err != nil {
+		log.Errorf("Error retrieving category %s: %v", categoryID, err)
+		return nil, err
+	}
+
+	// Verify if user is in accessTo list
+	if !slices.Contains(category.AccessTo, userID) {
+		log.Warnf("User %s does not have access to category %s", userID, categoryID)
+		return nil, errors.New("user does not have access to this category")
+	}
+
+	// Mark category as inactive (isActive = 0)
+	updatedCategory, err := categoryStore.UpdateCategoryIsActive(categoryID, 0)
+	if err != nil {
+		log.Errorf("Error marking category %s as inactive: %v", categoryID, err)
+		return nil, err
+	}
+
+	log.Infof("Category %s marked as inactive by user %s", categoryID, userID)
+	return updatedCategory, nil
+}
+
+// UpdateCategoryName updates the name of a category if the user has access to it
+func UpdateCategoryName(categoryID string, userID string, name string) (*models.Category, error) {
+	log.Debugf("UpdateCategoryName service called with categoryID: %s, userID: %s, name: %s", categoryID, userID, name)
+
+	if name == "" {
+		return nil, errors.New("category name cannot be empty")
+	}
+
+	// Verify user access
+	categoryStore := stores.NewCategoryStore()
+	category, err := categoryStore.GetCategory(categoryID)
+	if err != nil {
+		log.Errorf("Error retrieving category %s: %v", categoryID, err)
+		return nil, err
+	}
+
+	if !slices.Contains(category.AccessTo, userID) {
+		log.Warnf("User %s does not have access to category %s", userID, categoryID)
+		return nil, errors.New("user does not have access to this category")
+	}
+
+	// Update name
+	updatedCategory, err := categoryStore.UpdateCategoryName(categoryID, name)
+	if err != nil {
+		log.Errorf("Error updating category name %s: %v", categoryID, err)
+		return nil, err
+	}
+
+	log.Infof("Category %s name updated by user %s", categoryID, userID)
+	return updatedCategory, nil
+}
+
+// UpdateCategoryDescription updates the description of a category if the user has access to it
+func UpdateCategoryDescription(categoryID string, userID string, description string) (*models.Category, error) {
+	log.Debugf("UpdateCategoryDescription service called with categoryID: %s, userID: %s", categoryID, userID)
+
+	// Verify user access
+	categoryStore := stores.NewCategoryStore()
+	category, err := categoryStore.GetCategory(categoryID)
+	if err != nil {
+		log.Errorf("Error retrieving category %s: %v", categoryID, err)
+		return nil, err
+	}
+
+	if !slices.Contains(category.AccessTo, userID) {
+		log.Warnf("User %s does not have access to category %s", userID, categoryID)
+		return nil, errors.New("user does not have access to this category")
+	}
+
+	// Update description
+	updatedCategory, err := categoryStore.UpdateCategoryDescription(categoryID, description)
+	if err != nil {
+		log.Errorf("Error updating category description %s: %v", categoryID, err)
+		return nil, err
+	}
+
+	log.Infof("Category %s description updated by user %s", categoryID, userID)
+	return updatedCategory, nil
+}
+
+// UpdateCategoryIcon updates the icon of a category if the user has access to it
+func UpdateCategoryIcon(categoryID string, userID string, icon string) (*models.Category, error) {
+	log.Debugf("UpdateCategoryIcon service called with categoryID: %s, userID: %s, icon: %s", categoryID, userID, icon)
+
+	// Verify user access
+	categoryStore := stores.NewCategoryStore()
+	category, err := categoryStore.GetCategory(categoryID)
+	if err != nil {
+		log.Errorf("Error retrieving category %s: %v", categoryID, err)
+		return nil, err
+	}
+
+	if !slices.Contains(category.AccessTo, userID) {
+		log.Warnf("User %s does not have access to category %s", userID, categoryID)
+		return nil, errors.New("user does not have access to this category")
+	}
+
+	// Update icon
+	updatedCategory, err := categoryStore.UpdateCategoryIcon(categoryID, icon)
+	if err != nil {
+		log.Errorf("Error updating category icon %s: %v", categoryID, err)
+		return nil, err
+	}
+
+	log.Infof("Category %s icon updated by user %s", categoryID, userID)
+	return updatedCategory, nil
+}
+
+// UpdateCategoryColor updates the color of a category if the user has access to it
+func UpdateCategoryColor(categoryID string, userID string, color string) (*models.Category, error) {
+	log.Debugf("UpdateCategoryColor service called with categoryID: %s, userID: %s, color: %s", categoryID, userID, color)
+
+	// Verify user access
+	categoryStore := stores.NewCategoryStore()
+	category, err := categoryStore.GetCategory(categoryID)
+	if err != nil {
+		log.Errorf("Error retrieving category %s: %v", categoryID, err)
+		return nil, err
+	}
+
+	if !slices.Contains(category.AccessTo, userID) {
+		log.Warnf("User %s does not have access to category %s", userID, categoryID)
+		return nil, errors.New("user does not have access to this category")
+	}
+
+	// Update color
+	updatedCategory, err := categoryStore.UpdateCategoryColor(categoryID, color)
+	if err != nil {
+		log.Errorf("Error updating category color %s: %v", categoryID, err)
+		return nil, err
+	}
+
+	log.Infof("Category %s color updated by user %s", categoryID, userID)
+	return updatedCategory, nil
+}
+
+// UpdateCategoryAccessTo updates the accessTo list of a category if the user has access to it
+func UpdateCategoryAccessTo(categoryID string, userID string, accessTo []string) (*models.Category, error) {
+	log.Debugf("UpdateCategoryAccessTo service called with categoryID: %s, userID: %s", categoryID, userID)
+
+	// Verify user access
+	categoryStore := stores.NewCategoryStore()
+	category, err := categoryStore.GetCategory(categoryID)
+	if err != nil {
+		log.Errorf("Error retrieving category %s: %v", categoryID, err)
+		return nil, err
+	}
+
+	if !slices.Contains(category.AccessTo, userID) {
+		log.Warnf("User %s does not have access to category %s", userID, categoryID)
+		return nil, errors.New("user does not have access to this category")
+	}
+
+	// Initialize accessTo as empty slice if nil
+	if accessTo == nil {
+		accessTo = []string{}
+	}
+
+	// Update accessTo
+	updatedCategory, err := categoryStore.UpdateCategoryAccessTo(categoryID, accessTo)
+	if err != nil {
+		log.Errorf("Error updating category accessTo %s: %v", categoryID, err)
+		return nil, err
+	}
+
+	log.Infof("Category %s accessTo updated by user %s", categoryID, userID)
+	return updatedCategory, nil
 }

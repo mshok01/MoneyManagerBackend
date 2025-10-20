@@ -12,3 +12,38 @@ type CategoryCreateRequest struct {
 	CreatedBy    string   `json:"createdBy"`                        // User ID creating this category (empty = default category)
 	AccessTo     []string `json:"accessTo"`
 }
+
+// DeleteCategoryRequest represents a request to delete a category
+type DeleteCategoryRequest struct {
+	UserID string `json:"userId" validate:"required"`
+}
+
+// UpdateCategoryNameRequest represents a request to update category name
+type UpdateCategoryNameRequest struct {
+	UserID string `json:"userId" validate:"required"`
+	Name   string `json:"name" validate:"required,min=1,max=100"`
+}
+
+// UpdateCategoryDescriptionRequest represents a request to update category description
+type UpdateCategoryDescriptionRequest struct {
+	UserID      string `json:"userId" validate:"required"`
+	Description string `json:"description"`
+}
+
+// UpdateCategoryIconRequest represents a request to update category icon
+type UpdateCategoryIconRequest struct {
+	UserID string `json:"userId" validate:"required"`
+	Icon   string `json:"icon"`
+}
+
+// UpdateCategoryColorRequest represents a request to update category color
+type UpdateCategoryColorRequest struct {
+	UserID string `json:"userId" validate:"required"`
+	Color  string `json:"color"`
+}
+
+// UpdateCategoryAccessToRequest represents a request to update category accessTo
+type UpdateCategoryAccessToRequest struct {
+	UserID   string   `json:"userId" validate:"required"`
+	AccessTo []string `json:"accessTo"`
+}

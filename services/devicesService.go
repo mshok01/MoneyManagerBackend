@@ -62,7 +62,7 @@ func DevicesPing() string {
 // func GetPersonAllDevicesFromFirestore(personId string) ([]models.Device, error) {
 // 	log.Debugf("GetPersonAllDevicesFromFirestore | personId : %s", personId)
 
-// 	rows, err := glibdb.GetRecordsByCondition(conf.TABLE_DEVICES, "PersonId", personId)
+// 	rows, err := mmdb.GetRecordsByCondition(conf.TABLE_DEVICES, "PersonId", personId)
 // 	if err != nil {
 // 		log.Errorf("GetPersonDevices: Error fetching devices: %v", err)
 // 		return nil, err
@@ -246,7 +246,7 @@ func DevicesPing() string {
 
 // 	// get all devices from firestore
 // 	ctx := context.Background()
-// 	iter := glibdb.Client.Collection(glibdb.GetCollectionName(conf.TABLE_DEVICES)).Documents(ctx)
+// 	iter := mmdb.Client.Collection(mmdb.GetCollectionName(conf.TABLE_DEVICES)).Documents(ctx)
 // 	defer iter.Stop()
 
 // 	devices := make([]models.Device, 0)
@@ -315,7 +315,7 @@ func DevicesPing() string {
 // 	log.Debugf("GetOldDevicesCount | oneYearAgo threshold: %d", oneYearAgo)
 
 // 	// Query devices where lastActive < oneYearAgo
-// 	rows, err := glibdb.GetRecordsGivenCondition(conf.TABLE_DEVICES, "LastActive", utils.NumberToString(oneYearAgo), "<")
+// 	rows, err := mmdb.GetRecordsGivenCondition(conf.TABLE_DEVICES, "LastActive", utils.NumberToString(oneYearAgo), "<")
 // 	if err != nil {
 // 		log.Errorf("GetOldDevicesCount: Error querying devices: %v", err)
 // 		return 0, err

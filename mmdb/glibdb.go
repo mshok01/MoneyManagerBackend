@@ -3,7 +3,7 @@ This file handle DB interations in generic way. Serives use this file to avoid D
 Avoid writing a collection specific/ usecase specific code in this file.
 Motivation behind having this file is to make the underlying database switch easy if needed
 */
-package glibdb
+package mmdb
 
 import (
 	"container/list"
@@ -69,17 +69,17 @@ func SaveAndGetWriteResult(collection string, docId string, row interface{}) (*f
 }
 
 func Save(collection string, docId string, row interface{}) error {
+	log.Debugf("Saving to Firestore: %s", utils.JsonEncodeUnsafe(row))
+	log.Debugf("Saving to Firestore: %s", docId)
+	log.Debugf("Saving to Firestore: %s", collection)
 	if docId == "" {
 		return fmt.Errorf("docId is empty")
 	}
 	ctx := context.Background()
 	_, err := Client.Collection(GetCollectionName(collection)).Doc(docId).Set(ctx, row)
 	if err != nil {
+		log.Errorf("Error saving to Firestore: %v", err)
 		return err
-	}
-
-	// Skip RDB sync in local environment
-	if os.Getenv("ENV") != "local" {
 	}
 
 	return nil

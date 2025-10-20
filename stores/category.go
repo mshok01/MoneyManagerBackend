@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/moneymanager/moneymanager-backend/conf"
-	"github.com/moneymanager/moneymanager-backend/glibdb"
+	"github.com/moneymanager/moneymanager-backend/mmdb"
 	"github.com/moneymanager/moneymanager-backend/models"
 	log "github.com/sirupsen/logrus"
 )
@@ -65,7 +65,7 @@ func (cs *CategoryStore) withLockedCategory(categoryID string, operationName str
 
 	// Get the current category
 	category := &models.Category{}
-	err := glibdb.Get(conf.TABLE_CATEGORIES, categoryID, category)
+	err := mmdb.Get(conf.TABLE_CATEGORIES, categoryID, category)
 	if err != nil {
 		log.Errorf("Error retrieving category %s: %v", categoryID, err)
 		return nil, err
@@ -83,7 +83,7 @@ func (cs *CategoryStore) withLockedCategory(categoryID string, operationName str
 	category.Version++
 
 	// Save the updated category
-	err = glibdb.Save(conf.TABLE_CATEGORIES, categoryID, category)
+	err = mmdb.Save(conf.TABLE_CATEGORIES, categoryID, category)
 	if err != nil {
 		log.Errorf("Error saving category %s after operation '%s': %v", categoryID, operationName, err)
 		return nil, err
@@ -121,7 +121,7 @@ func (cs *CategoryStore) SaveCategory(category *models.Category) error {
 		category.UpdatedAt = now
 	}
 
-	err := glibdb.Save(conf.TABLE_CATEGORIES, category.ID, category)
+	err := mmdb.Save(conf.TABLE_CATEGORIES, category.ID, category)
 	if err != nil {
 		log.Errorf("Error saving category %s to Firestore: %v", category.ID, err)
 		return err
@@ -145,7 +145,7 @@ func (cs *CategoryStore) GetCategory(categoryID string) (*models.Category, error
 	log.Debugf("Retrieving category with ID: %s", categoryID)
 
 	category := &models.Category{}
-	err := glibdb.Get(conf.TABLE_CATEGORIES, categoryID, category)
+	err := mmdb.Get(conf.TABLE_CATEGORIES, categoryID, category)
 	if err != nil {
 		log.Errorf("Error retrieving category %s from Firestore: %v", categoryID, err)
 		return nil, err
@@ -171,7 +171,7 @@ func (cs *CategoryStore) UpdateCategory(category *models.Category) error {
 
 	log.Debugf("Updating category with ID: %s", category.ID)
 
-	err := glibdb.UpdateByID(conf.TABLE_CATEGORIES, category.ID, category)
+	err := mmdb.UpdateByID(conf.TABLE_CATEGORIES, category.ID, category)
 	if err != nil {
 		log.Errorf("Error updating category %s in Firestore: %v", category.ID, err)
 		return err
@@ -194,7 +194,7 @@ func (cs *CategoryStore) DeleteCategory(categoryID string) error {
 
 	log.Debugf("Deleting category with ID: %s", categoryID)
 
-	err := glibdb.DeleteByID(conf.TABLE_CATEGORIES, categoryID)
+	err := mmdb.DeleteByID(conf.TABLE_CATEGORIES, categoryID)
 	if err != nil {
 		log.Errorf("Error deleting category %s from Firestore: %v", categoryID, err)
 		return err
@@ -217,7 +217,7 @@ func (cs *CategoryStore) ExistsCategory(categoryID string) bool {
 
 	log.Debugf("Checking if category exists: %s", categoryID)
 
-	exists := glibdb.Exists(conf.TABLE_CATEGORIES, categoryID)
+	exists := mmdb.Exists(conf.TABLE_CATEGORIES, categoryID)
 	log.Debugf("Category %s exists: %v", categoryID, exists)
 	return exists
 }

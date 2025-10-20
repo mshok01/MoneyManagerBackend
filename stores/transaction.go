@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/moneymanager/moneymanager-backend/conf"
-	"github.com/moneymanager/moneymanager-backend/glibdb"
+	"github.com/moneymanager/moneymanager-backend/mmdb"
 	"github.com/moneymanager/moneymanager-backend/models"
 	log "github.com/sirupsen/logrus"
 )
@@ -58,7 +58,7 @@ func (ts *TransactionStore) withLockedTransaction(transactionID string, operatio
 	log.Debugf("Starting operation '%s' for transaction ID: %s", operationName, transactionID)
 
 	transaction := &models.Transaction{}
-	err := glibdb.Get(conf.TABLE_TRANSACTIONS, transactionID, transaction)
+	err := mmdb.Get(conf.TABLE_TRANSACTIONS, transactionID, transaction)
 	if err != nil {
 		log.Errorf("Error retrieving transaction %s: %v", transactionID, err)
 		return nil, err
@@ -73,7 +73,7 @@ func (ts *TransactionStore) withLockedTransaction(transactionID string, operatio
 	transaction.UpdatedAt = time.Now().UTC().UnixMilli()
 	transaction.Version++
 
-	err = glibdb.Save(conf.TABLE_TRANSACTIONS, transactionID, transaction)
+	err = mmdb.Save(conf.TABLE_TRANSACTIONS, transactionID, transaction)
 	if err != nil {
 		log.Errorf("Error saving transaction %s after operation '%s': %v", transactionID, operationName, err)
 		return nil, err
@@ -110,7 +110,7 @@ func (ts *TransactionStore) SaveTransaction(transaction *models.Transaction) err
 		transaction.UpdatedAt = now
 	}
 
-	err := glibdb.Save(conf.TABLE_TRANSACTIONS, transaction.ID, transaction)
+	err := mmdb.Save(conf.TABLE_TRANSACTIONS, transaction.ID, transaction)
 	if err != nil {
 		log.Errorf("Error saving transaction %s to Firestore: %v", transaction.ID, err)
 		return err
@@ -133,7 +133,7 @@ func (ts *TransactionStore) GetTransaction(transactionID string) (*models.Transa
 	log.Debugf("Retrieving transaction with ID: %s", transactionID)
 
 	transaction := &models.Transaction{}
-	err := glibdb.Get(conf.TABLE_TRANSACTIONS, transactionID, transaction)
+	err := mmdb.Get(conf.TABLE_TRANSACTIONS, transactionID, transaction)
 	if err != nil {
 		log.Errorf("Error retrieving transaction %s from Firestore: %v", transactionID, err)
 		return nil, err
@@ -158,7 +158,7 @@ func (ts *TransactionStore) UpdateTransaction(transaction *models.Transaction) e
 
 	log.Debugf("Updating transaction with ID: %s", transaction.ID)
 
-	err := glibdb.UpdateByID(conf.TABLE_TRANSACTIONS, transaction.ID, transaction)
+	err := mmdb.UpdateByID(conf.TABLE_TRANSACTIONS, transaction.ID, transaction)
 	if err != nil {
 		log.Errorf("Error updating transaction %s in Firestore: %v", transaction.ID, err)
 		return err
@@ -180,7 +180,7 @@ func (ts *TransactionStore) DeleteTransaction(transactionID string) error {
 
 	log.Debugf("Deleting transaction with ID: %s", transactionID)
 
-	err := glibdb.DeleteByID(conf.TABLE_TRANSACTIONS, transactionID)
+	err := mmdb.DeleteByID(conf.TABLE_TRANSACTIONS, transactionID)
 	if err != nil {
 		log.Errorf("Error deleting transaction %s from Firestore: %v", transactionID, err)
 		return err
@@ -202,7 +202,7 @@ func (ts *TransactionStore) ExistsTransaction(transactionID string) bool {
 
 	log.Debugf("Checking if transaction exists: %s", transactionID)
 
-	exists := glibdb.Exists(conf.TABLE_TRANSACTIONS, transactionID)
+	exists := mmdb.Exists(conf.TABLE_TRANSACTIONS, transactionID)
 	log.Debugf("Transaction %s exists: %v", transactionID, exists)
 	return exists
 }

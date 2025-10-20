@@ -4,6 +4,9 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"path"
+	"runtime"
+	"strconv"
 
 	"github.com/joho/godotenv"
 	"github.com/labstack/echo/v4"
@@ -12,6 +15,7 @@ import (
 
 	"github.com/moneymanager/moneymanager-backend/handlers"
 	authMiddleware "github.com/moneymanager/moneymanager-backend/middleware"
+	"github.com/moneymanager/moneymanager-backend/mmdb"
 )
 
 func init() {
@@ -21,10 +25,45 @@ func init() {
 	} else {
 		log.Info("Env loaded")
 	}
+
+	LOG_LEVEL := os.Getenv("LOG_LEVEL")
+	switch LOG_LEVEL {
+	case "TRACE":
+		log.SetLevel(log.TraceLevel)
+	case "DEBUG":
+		log.SetLevel(log.DebugLevel)
+	case "INFO":
+		log.SetLevel(log.InfoLevel)
+	case "WARN":
+		log.SetLevel(log.WarnLevel)
+	case "ERROR":
+		log.SetLevel(log.ErrorLevel)
+	case "FATAL":
+		log.SetLevel(log.FatalLevel)
+	case "PANIC":
+		log.SetLevel(log.PanicLevel)
+	default:
+		log.SetLevel(log.InfoLevel)
+	}
+
+	// Log as JSON instead of the default ASCII formatter.
+	log.SetFormatter(&log.JSONFormatter{
+		PrettyPrint: false,
+		CallerPrettyfier: func(f *runtime.Frame) (string, string) {
+			filename := path.Base(f.File)
+			return "", filename + ":" + strconv.Itoa(f.Line)
+		},
+	})
+	log.SetReportCaller(true)
 }
 
 func main() {
 	fmt.Println("MoneyManager Backend Starting...")
+
+	// Initialize database
+	log.Info("Initializing database...")
+	mmdb.Init()
+	log.Info("Database initialized successfully")
 
 	// Echo instance
 	e := echo.New()

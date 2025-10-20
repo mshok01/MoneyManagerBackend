@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/moneymanager/moneymanager-backend/conf"
-	"github.com/moneymanager/moneymanager-backend/glibdb"
+	"github.com/moneymanager/moneymanager-backend/mmdb"
 	"github.com/moneymanager/moneymanager-backend/models"
 	log "github.com/sirupsen/logrus"
 )
@@ -58,7 +58,7 @@ func (ds *DeviceStore) withLockedDevice(deviceID string, operationName string, f
 	log.Debugf("Starting operation '%s' for device ID: %s", operationName, deviceID)
 
 	device := &models.Device{}
-	err := glibdb.Get(conf.TABLE_DEVICES, deviceID, device)
+	err := mmdb.Get(conf.TABLE_DEVICES, deviceID, device)
 	if err != nil {
 		log.Errorf("Error retrieving device %s: %v", deviceID, err)
 		return nil, err
@@ -73,7 +73,7 @@ func (ds *DeviceStore) withLockedDevice(deviceID string, operationName string, f
 	device.UpdatedAt = time.Now().UTC().UnixMilli()
 	device.Version++
 
-	err = glibdb.Save(conf.TABLE_DEVICES, deviceID, device)
+	err = mmdb.Save(conf.TABLE_DEVICES, deviceID, device)
 	if err != nil {
 		log.Errorf("Error saving device %s after operation '%s': %v", deviceID, operationName, err)
 		return nil, err
@@ -110,7 +110,7 @@ func (ds *DeviceStore) SaveDevice(device *models.Device) error {
 		device.UpdatedAt = now
 	}
 
-	err := glibdb.Save(conf.TABLE_DEVICES, device.ID, device)
+	err := mmdb.Save(conf.TABLE_DEVICES, device.ID, device)
 	if err != nil {
 		log.Errorf("Error saving device %s to Firestore: %v", device.ID, err)
 		return err
@@ -133,7 +133,7 @@ func (ds *DeviceStore) GetDevice(deviceID string) (*models.Device, error) {
 	log.Debugf("Retrieving device with ID: %s", deviceID)
 
 	device := &models.Device{}
-	err := glibdb.Get(conf.TABLE_DEVICES, deviceID, device)
+	err := mmdb.Get(conf.TABLE_DEVICES, deviceID, device)
 	if err != nil {
 		log.Errorf("Error retrieving device %s from Firestore: %v", deviceID, err)
 		return nil, err
@@ -158,7 +158,7 @@ func (ds *DeviceStore) UpdateDevice(device *models.Device) error {
 
 	log.Debugf("Updating device with ID: %s", device.ID)
 
-	err := glibdb.UpdateByID(conf.TABLE_DEVICES, device.ID, device)
+	err := mmdb.UpdateByID(conf.TABLE_DEVICES, device.ID, device)
 	if err != nil {
 		log.Errorf("Error updating device %s in Firestore: %v", device.ID, err)
 		return err
@@ -180,7 +180,7 @@ func (ds *DeviceStore) DeleteDevice(deviceID string) error {
 
 	log.Debugf("Deleting device with ID: %s", deviceID)
 
-	err := glibdb.DeleteByID(conf.TABLE_DEVICES, deviceID)
+	err := mmdb.DeleteByID(conf.TABLE_DEVICES, deviceID)
 	if err != nil {
 		log.Errorf("Error deleting device %s from Firestore: %v", deviceID, err)
 		return err
@@ -202,7 +202,7 @@ func (ds *DeviceStore) ExistsDevice(deviceID string) bool {
 
 	log.Debugf("Checking if device exists: %s", deviceID)
 
-	exists := glibdb.Exists(conf.TABLE_DEVICES, deviceID)
+	exists := mmdb.Exists(conf.TABLE_DEVICES, deviceID)
 	log.Debugf("Device %s exists: %v", deviceID, exists)
 	return exists
 }

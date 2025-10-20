@@ -27,7 +27,7 @@ func PersonsPing() string {
 // func GetPersonDetailsGivenFireId(fireId string) (*models.Person, []dto.GetGroupResponse, []*models.Profile, error) {
 // 	person, err := stores.GetPersonByKeyValue("FirebaseUserUids", fireId, "array-contains")
 // 	if err != nil {
-// 		if err == glibdb.ErrRecordNotFound {
+// 		if err == mmdb.ErrRecordNotFound {
 // 			log.Debugf("Person with FirebaseUserUid %s not found", fireId)
 // 		} else {
 // 			log.Error("Database error while fetching person:", err)
@@ -196,20 +196,20 @@ func PersonsPing() string {
 // func IsPersonExistsWithMail(email string) bool {
 // 	log.Debugf("IsPersonExistsWithMail: email: %s", email)
 
-// 	criteria := make([]glibdb.Criterion, 0)
-// 	criteria = append(criteria, glibdb.Criterion{
+// 	criteria := make([]mmdb.Criterion, 0)
+// 	criteria = append(criteria, mmdb.Criterion{
 // 		Field:    "Email",
 // 		Operator: "==",
 // 		Value:    email,
 // 	})
 
-// 	criteria = append(criteria, glibdb.Criterion{
+// 	criteria = append(criteria, mmdb.Criterion{
 // 		Field:    "Status",
 // 		Operator: "==",
 // 		Value:    models.PERSON_STATUS_ACTIVE,
 // 	})
 
-// 	rows, err := glibdb.GetByMultipleCriteria(conf.TABLE_PERSONS, criteria)
+// 	rows, err := mmdb.GetByMultipleCriteria(conf.TABLE_PERSONS, criteria)
 // 	if err != nil {
 // 		log.Error(err)
 // 		return false
@@ -260,7 +260,7 @@ func PersonsPing() string {
 
 // 	// get all persons
 // 	ctx := context.Background()
-// 	iter := glibdb.Client.Collection(glibdb.GetCollectionName(conf.TABLE_PERSONS)).Documents(ctx)
+// 	iter := mmdb.Client.Collection(mmdb.GetCollectionName(conf.TABLE_PERSONS)).Documents(ctx)
 // 	defer iter.Stop()
 
 // 	persons := make([]*models.Person, 0)

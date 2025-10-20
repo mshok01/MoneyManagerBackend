@@ -388,7 +388,7 @@ func AccountsPing() string {
 // func GetGroupsGivenProfileId(profileId string) ([]models.Group, error) {
 // 	// @Todo: read from redis
 // 	// This query is inefficient
-// 	rows, err := glibdb.GetValuesByArrayQuery(conf.TABLE_GROUPS, "Members", profileId)
+// 	rows, err := mmdb.GetValuesByArrayQuery(conf.TABLE_GROUPS, "Members", profileId)
 // 	if err != nil {
 // 		log.Error(err)
 // 		return nil, err
@@ -412,7 +412,7 @@ func AccountsPing() string {
 
 // func GetGroupsGivenProfileIds(profileIds []string) ([]dto.GetGroupResponse, error) {
 // 	// @Todo: read from redis
-// 	rows, err := glibdb.GetValuesByArrayContainAny(conf.TABLE_GROUPS, "Members", profileIds)
+// 	rows, err := mmdb.GetValuesByArrayContainAny(conf.TABLE_GROUPS, "Members", profileIds)
 // 	if err != nil {
 // 		log.Error(err)
 // 		return nil, err

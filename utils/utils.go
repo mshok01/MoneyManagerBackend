@@ -47,8 +47,8 @@ func WriteToCache(key string, value int) {
 	CacheDeviceExcerptKeyIndex[key] = value
 }
 
-const FIREBASE_CRED_FILE_PRODUCTION = "glibchat-prod.json"
-const FIREBASE_CRED_FILE_STAGING = "glibchat-staging.json"
+const FIREBASE_CRED_FILE_PRODUCTION = "moneymanager-1224.json"
+const FIREBASE_CRED_FILE_STAGING = "moneymanager-1224.json"
 
 func CurrentMilliseconds() int64 {
 	return time.Now().UTC().UnixMilli()
@@ -281,16 +281,20 @@ func GetUtilPath() string {
 }
 
 func GetFirebaseCredentialFile(configFilePath string) string {
+	log.Info("GetFirebaseCredentialFile: " + configFilePath)
 
 	cmdCommand := "gcloud secrets versions access latest --secret=FIREBASE_CREDENTIAL > " + configFilePath
+	log.Info("cmdCommand: " + cmdCommand)
 
 	cmd := exec.Command("bash", "-c", cmdCommand)
 	stdout, err1 := cmd.Output()
 
 	if err1 != nil {
-		fmt.Println(err1.Error())
+		log.Error(err1.Error())
 		return err1.Error()
 	}
+
+	log.Infof("stdout: %s", string(stdout))
 
 	// Print the output
 	return string(stdout)

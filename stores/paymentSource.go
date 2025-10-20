@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/moneymanager/moneymanager-backend/conf"
-	"github.com/moneymanager/moneymanager-backend/glibdb"
+	"github.com/moneymanager/moneymanager-backend/mmdb"
 	"github.com/moneymanager/moneymanager-backend/models"
 	log "github.com/sirupsen/logrus"
 )
@@ -58,7 +58,7 @@ func (pss *PaymentSourceStore) withLockedPaymentSource(paymentSourceID string, o
 	log.Debugf("Starting operation '%s' for payment source ID: %s", operationName, paymentSourceID)
 
 	paymentSource := &models.PaymentSource{}
-	err := glibdb.Get(conf.TABLE_PAYMENTSOURCES, paymentSourceID, paymentSource)
+	err := mmdb.Get(conf.TABLE_PAYMENTSOURCES, paymentSourceID, paymentSource)
 	if err != nil {
 		log.Errorf("Error retrieving payment source %s: %v", paymentSourceID, err)
 		return nil, err
@@ -73,7 +73,7 @@ func (pss *PaymentSourceStore) withLockedPaymentSource(paymentSourceID string, o
 	paymentSource.UpdatedAt = time.Now().UTC().UnixMilli()
 	paymentSource.Version++
 
-	err = glibdb.Save(conf.TABLE_PAYMENTSOURCES, paymentSourceID, paymentSource)
+	err = mmdb.Save(conf.TABLE_PAYMENTSOURCES, paymentSourceID, paymentSource)
 	if err != nil {
 		log.Errorf("Error saving payment source %s after operation '%s': %v", paymentSourceID, operationName, err)
 		return nil, err
@@ -110,7 +110,7 @@ func (pss *PaymentSourceStore) SavePaymentSource(paymentSource *models.PaymentSo
 		paymentSource.UpdatedAt = now
 	}
 
-	err := glibdb.Save(conf.TABLE_PAYMENTSOURCES, paymentSource.ID, paymentSource)
+	err := mmdb.Save(conf.TABLE_PAYMENTSOURCES, paymentSource.ID, paymentSource)
 	if err != nil {
 		log.Errorf("Error saving payment source %s to Firestore: %v", paymentSource.ID, err)
 		return err
@@ -133,7 +133,7 @@ func (pss *PaymentSourceStore) GetPaymentSource(paymentSourceID string) (*models
 	log.Debugf("Retrieving payment source with ID: %s", paymentSourceID)
 
 	paymentSource := &models.PaymentSource{}
-	err := glibdb.Get(conf.TABLE_PAYMENTSOURCES, paymentSourceID, paymentSource)
+	err := mmdb.Get(conf.TABLE_PAYMENTSOURCES, paymentSourceID, paymentSource)
 	if err != nil {
 		log.Errorf("Error retrieving payment source %s from Firestore: %v", paymentSourceID, err)
 		return nil, err
@@ -158,7 +158,7 @@ func (pss *PaymentSourceStore) UpdatePaymentSource(paymentSource *models.Payment
 
 	log.Debugf("Updating payment source with ID: %s", paymentSource.ID)
 
-	err := glibdb.UpdateByID(conf.TABLE_PAYMENTSOURCES, paymentSource.ID, paymentSource)
+	err := mmdb.UpdateByID(conf.TABLE_PAYMENTSOURCES, paymentSource.ID, paymentSource)
 	if err != nil {
 		log.Errorf("Error updating payment source %s in Firestore: %v", paymentSource.ID, err)
 		return err
@@ -180,7 +180,7 @@ func (pss *PaymentSourceStore) DeletePaymentSource(paymentSourceID string) error
 
 	log.Debugf("Deleting payment source with ID: %s", paymentSourceID)
 
-	err := glibdb.DeleteByID(conf.TABLE_PAYMENTSOURCES, paymentSourceID)
+	err := mmdb.DeleteByID(conf.TABLE_PAYMENTSOURCES, paymentSourceID)
 	if err != nil {
 		log.Errorf("Error deleting payment source %s from Firestore: %v", paymentSourceID, err)
 		return err
@@ -202,7 +202,7 @@ func (pss *PaymentSourceStore) ExistsPaymentSource(paymentSourceID string) bool 
 
 	log.Debugf("Checking if payment source exists: %s", paymentSourceID)
 
-	exists := glibdb.Exists(conf.TABLE_PAYMENTSOURCES, paymentSourceID)
+	exists := mmdb.Exists(conf.TABLE_PAYMENTSOURCES, paymentSourceID)
 	log.Debugf("Payment source %s exists: %v", paymentSourceID, exists)
 	return exists
 }

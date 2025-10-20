@@ -5,7 +5,7 @@ import (
 
 	"github.com/moneymanager/moneymanager-backend/conf"
 	"github.com/moneymanager/moneymanager-backend/dto"
-	"github.com/moneymanager/moneymanager-backend/glibdb"
+	"github.com/moneymanager/moneymanager-backend/mmdb"
 	"github.com/moneymanager/moneymanager-backend/models"
 	"github.com/moneymanager/moneymanager-backend/utils"
 	log "github.com/sirupsen/logrus"
@@ -45,7 +45,7 @@ func CreateCategory(req *dto.CategoryCreateRequest) (*models.Category, error) {
 	}
 
 	// Save to Firestore
-	err := glibdb.Save(conf.TABLE_CATEGORIES, categoryID, category)
+	err := mmdb.Save(conf.TABLE_CATEGORIES, categoryID, category)
 	if err != nil {
 		log.Errorf("Error saving category to Firestore: %v", err)
 		return nil, err

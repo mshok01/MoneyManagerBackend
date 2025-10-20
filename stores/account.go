@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/moneymanager/moneymanager-backend/conf"
-	"github.com/moneymanager/moneymanager-backend/glibdb"
+	"github.com/moneymanager/moneymanager-backend/mmdb"
 	"github.com/moneymanager/moneymanager-backend/models"
 	log "github.com/sirupsen/logrus"
 )
@@ -58,7 +58,7 @@ func (as *AccountStore) withLockedAccount(accountID string, operationName string
 	log.Debugf("Starting operation '%s' for account ID: %s", operationName, accountID)
 
 	account := &models.Account{}
-	err := glibdb.Get(conf.TABLE_ACCOUNTS, accountID, account)
+	err := mmdb.Get(conf.TABLE_ACCOUNTS, accountID, account)
 	if err != nil {
 		log.Errorf("Error retrieving account %s: %v", accountID, err)
 		return nil, err
@@ -73,7 +73,7 @@ func (as *AccountStore) withLockedAccount(accountID string, operationName string
 	account.UpdatedAt = time.Now().UTC().UnixMilli()
 	account.Version++
 
-	err = glibdb.Save(conf.TABLE_ACCOUNTS, accountID, account)
+	err = mmdb.Save(conf.TABLE_ACCOUNTS, accountID, account)
 	if err != nil {
 		log.Errorf("Error saving account %s after operation '%s': %v", accountID, operationName, err)
 		return nil, err
@@ -110,7 +110,7 @@ func (as *AccountStore) SaveAccount(account *models.Account) error {
 		account.UpdatedAt = now
 	}
 
-	err := glibdb.Save(conf.TABLE_ACCOUNTS, account.ID, account)
+	err := mmdb.Save(conf.TABLE_ACCOUNTS, account.ID, account)
 	if err != nil {
 		log.Errorf("Error saving account %s to Firestore: %v", account.ID, err)
 		return err
@@ -133,7 +133,7 @@ func (as *AccountStore) GetAccount(accountID string) (*models.Account, error) {
 	log.Debugf("Retrieving account with ID: %s", accountID)
 
 	account := &models.Account{}
-	err := glibdb.Get(conf.TABLE_ACCOUNTS, accountID, account)
+	err := mmdb.Get(conf.TABLE_ACCOUNTS, accountID, account)
 	if err != nil {
 		log.Errorf("Error retrieving account %s from Firestore: %v", accountID, err)
 		return nil, err
@@ -158,7 +158,7 @@ func (as *AccountStore) UpdateAccount(account *models.Account) error {
 
 	log.Debugf("Updating account with ID: %s", account.ID)
 
-	err := glibdb.UpdateByID(conf.TABLE_ACCOUNTS, account.ID, account)
+	err := mmdb.UpdateByID(conf.TABLE_ACCOUNTS, account.ID, account)
 	if err != nil {
 		log.Errorf("Error updating account %s in Firestore: %v", account.ID, err)
 		return err
@@ -180,7 +180,7 @@ func (as *AccountStore) DeleteAccount(accountID string) error {
 
 	log.Debugf("Deleting account with ID: %s", accountID)
 
-	err := glibdb.DeleteByID(conf.TABLE_ACCOUNTS, accountID)
+	err := mmdb.DeleteByID(conf.TABLE_ACCOUNTS, accountID)
 	if err != nil {
 		log.Errorf("Error deleting account %s from Firestore: %v", accountID, err)
 		return err
@@ -202,7 +202,7 @@ func (as *AccountStore) ExistsAccount(accountID string) bool {
 
 	log.Debugf("Checking if account exists: %s", accountID)
 
-	exists := glibdb.Exists(conf.TABLE_ACCOUNTS, accountID)
+	exists := mmdb.Exists(conf.TABLE_ACCOUNTS, accountID)
 	log.Debugf("Account %s exists: %v", accountID, exists)
 	return exists
 }

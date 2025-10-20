@@ -51,7 +51,7 @@ firebase-*.json
 serviceAccountKey.json
 firebase-config.json
 conf/glibchat-prod.json
-conf/glibchat-staging.json
+conf/moneymanager-1224.json
 
 # Database
 *.db

@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/moneymanager/moneymanager-backend/conf"
-	"github.com/moneymanager/moneymanager-backend/glibdb"
+	"github.com/moneymanager/moneymanager-backend/mmdb"
 	"github.com/moneymanager/moneymanager-backend/models"
 	log "github.com/sirupsen/logrus"
 )
@@ -58,7 +58,7 @@ func (us *UserStore) withLockedUser(userID string, operationName string, fn func
 	log.Debugf("Starting operation '%s' for user ID: %s", operationName, userID)
 
 	user := &models.User{}
-	err := glibdb.Get(conf.TABLE_USERS, userID, user)
+	err := mmdb.Get(conf.TABLE_USERS, userID, user)
 	if err != nil {
 		log.Errorf("Error retrieving user %s: %v", userID, err)
 		return nil, err
@@ -73,7 +73,7 @@ func (us *UserStore) withLockedUser(userID string, operationName string, fn func
 	user.UpdatedAt = time.Now().UTC().UnixMilli()
 	user.Version++
 
-	err = glibdb.Save(conf.TABLE_USERS, userID, user)
+	err = mmdb.Save(conf.TABLE_USERS, userID, user)
 	if err != nil {
 		log.Errorf("Error saving user %s after operation '%s': %v", userID, operationName, err)
 		return nil, err
@@ -110,7 +110,7 @@ func (us *UserStore) SaveUser(user *models.User) error {
 		user.UpdatedAt = now
 	}
 
-	err := glibdb.Save(conf.TABLE_USERS, user.ID, user)
+	err := mmdb.Save(conf.TABLE_USERS, user.ID, user)
 	if err != nil {
 		log.Errorf("Error saving user %s to Firestore: %v", user.ID, err)
 		return err
@@ -133,7 +133,7 @@ func (us *UserStore) GetUser(userID string) (*models.User, error) {
 	log.Debugf("Retrieving user with ID: %s", userID)
 
 	user := &models.User{}
-	err := glibdb.Get(conf.TABLE_USERS, userID, user)
+	err := mmdb.Get(conf.TABLE_USERS, userID, user)
 	if err != nil {
 		log.Errorf("Error retrieving user %s from Firestore: %v", userID, err)
 		return nil, err
@@ -158,7 +158,7 @@ func (us *UserStore) UpdateUser(user *models.User) error {
 
 	log.Debugf("Updating user with ID: %s", user.ID)
 
-	err := glibdb.UpdateByID(conf.TABLE_USERS, user.ID, user)
+	err := mmdb.UpdateByID(conf.TABLE_USERS, user.ID, user)
 	if err != nil {
 		log.Errorf("Error updating user %s in Firestore: %v", user.ID, err)
 		return err
@@ -180,7 +180,7 @@ func (us *UserStore) DeleteUser(userID string) error {
 
 	log.Debugf("Deleting user with ID: %s", userID)
 
-	err := glibdb.DeleteByID(conf.TABLE_USERS, userID)
+	err := mmdb.DeleteByID(conf.TABLE_USERS, userID)
 	if err != nil {
 		log.Errorf("Error deleting user %s from Firestore: %v", userID, err)
 		return err
@@ -202,7 +202,7 @@ func (us *UserStore) ExistsUser(userID string) bool {
 
 	log.Debugf("Checking if user exists: %s", userID)
 
-	exists := glibdb.Exists(conf.TABLE_USERS, userID)
+	exists := mmdb.Exists(conf.TABLE_USERS, userID)
 	log.Debugf("User %s exists: %v", userID, exists)
 	return exists
 }

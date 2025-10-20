@@ -87,6 +87,15 @@ func main() {
 	// Users routes
 	users := v1.Group("/users")
 	users.GET("/ping", handlers.UsersPing)
+	users.POST("", handlers.CreateUser, authMiddleware.APIKeyAuth)
+	users.GET("/:id", handlers.GetUser, authMiddleware.APIKeyAuth)
+	users.PUT("/:id", handlers.UpdateUser, authMiddleware.APIKeyAuth)
+	users.DELETE("/:id", handlers.DeleteUser, authMiddleware.APIKeyAuth)
+	users.PATCH("/:id/name", handlers.UpdateUserName, authMiddleware.APIKeyAuth)
+	users.PATCH("/:id/email", handlers.UpdateUserEmail, authMiddleware.APIKeyAuth)
+	users.PATCH("/:id/profilePic", handlers.UpdateUserProfilePic, authMiddleware.APIKeyAuth)
+	users.PATCH("/:id/currency", handlers.UpdateUserCurrency, authMiddleware.APIKeyAuth)
+	users.PATCH("/:id/firebaseUID", handlers.UpdateUserFirebaseUID, authMiddleware.APIKeyAuth)
 
 	// Accounts routes
 	accounts := v1.Group("/accounts")

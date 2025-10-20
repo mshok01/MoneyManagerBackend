@@ -1,7 +1,256 @@
 package services
 
+import (
+	"errors"
+	"time"
+
+	"github.com/moneymanager/moneymanager-backend/dto"
+	"github.com/moneymanager/moneymanager-backend/models"
+	"github.com/moneymanager/moneymanager-backend/stores"
+	"github.com/moneymanager/moneymanager-backend/utils"
+	log "github.com/sirupsen/logrus"
+)
+
 func PersonsPing() string {
 	return "pong! from persons service"
+}
+
+func UsersPing() string {
+	return "pong! from users service"
+}
+
+// CreateUser creates a new user and stores it in Firestore
+func CreateUser(req *dto.CreateUserRequest) (*models.User, error) {
+	log.Debugf("CreateUser service called with request: %+v", req)
+
+	// Generate ID if not provided
+	userID := req.ID
+	if userID == "" {
+		userID = utils.GenerateId()
+	}
+
+	// Get current timestamp
+	now := time.Now().UTC().UnixMilli()
+
+	// Set default isActive to 1 if not provided
+	isActive := req.IsActive
+	if isActive == 0 {
+		isActive = 1
+	}
+
+	// Create user model
+	user := &models.User{
+		ID:           userID,
+		Name:         req.Name,
+		Email:        req.Email,
+		ProfilePic:   req.ProfilePic,
+		CurrencyCode: req.CurrencyCode,
+		CurrencyName: req.CurrencyName,
+		FirebaseUID:  req.FirebaseUID,
+		IsActive:     isActive,
+		CreatedAt:    now,
+		UpdatedAt:    now,
+		Version:      1,
+	}
+
+	// Save user to store
+	userStore := stores.NewUserStore()
+	err := userStore.SaveUser(user)
+	if err != nil {
+		log.Errorf("Error saving user: %v", err)
+		return nil, err
+	}
+
+	log.Infof("User created successfully: %s", user.ID)
+	return user, nil
+}
+
+// GetUser retrieves a user from Firestore
+func GetUser(userID string) (*models.User, error) {
+	log.Debugf("GetUser service called for user ID: %s", userID)
+
+	if userID == "" {
+		return nil, errors.New("user ID cannot be empty")
+	}
+
+	userStore := stores.NewUserStore()
+	user, err := userStore.GetUser(userID)
+	if err != nil {
+		log.Errorf("Error retrieving user: %v", err)
+		return nil, err
+	}
+
+	log.Infof("User retrieved successfully: %s", userID)
+	return user, nil
+}
+
+// UpdateUser updates an entire user
+func UpdateUser(userID string, req *dto.UpdateUserRequest) (*models.User, error) {
+	log.Debugf("UpdateUser service called for user ID: %s", userID)
+
+	if userID == "" {
+		return nil, errors.New("user ID cannot be empty")
+	}
+
+	userStore := stores.NewUserStore()
+
+	// Get existing user
+	user, err := userStore.GetUser(userID)
+	if err != nil {
+		log.Errorf("Error retrieving user: %v", err)
+		return nil, err
+	}
+
+	// Update fields if provided
+	if req.Name != "" {
+		user.Name = req.Name
+	}
+	if req.Email != "" {
+		user.Email = req.Email
+	}
+	if req.ProfilePic != "" {
+		user.ProfilePic = req.ProfilePic
+	}
+	if req.CurrencyCode != "" {
+		user.CurrencyCode = req.CurrencyCode
+	}
+	if req.CurrencyName != "" {
+		user.CurrencyName = req.CurrencyName
+	}
+	if req.FirebaseUID != "" {
+		user.FirebaseUID = req.FirebaseUID
+	}
+	if req.IsActive != 0 {
+		user.IsActive = req.IsActive
+	}
+
+	// Update timestamps and version
+	user.UpdatedAt = time.Now().UTC().UnixMilli()
+	user.Version++
+
+	// Save updated user
+	err = userStore.UpdateUser(user)
+	if err != nil {
+		log.Errorf("Error updating user: %v", err)
+		return nil, err
+	}
+
+	log.Infof("User updated successfully: %s", userID)
+	return user, nil
+}
+
+// DeleteUser permanently deletes a user from Firestore
+func DeleteUser(userID string) error {
+	log.Debugf("DeleteUser service called for user ID: %s", userID)
+
+	if userID == "" {
+		return errors.New("user ID cannot be empty")
+	}
+
+	userStore := stores.NewUserStore()
+	err := userStore.DeleteUser(userID)
+	if err != nil {
+		log.Errorf("Error deleting user: %v", err)
+		return err
+	}
+
+	log.Infof("User deleted successfully: %s", userID)
+	return nil
+}
+
+// UpdateUserName updates only the name of a user
+func UpdateUserName(userID string, req *dto.UpdateUserNameRequest) (*models.User, error) {
+	log.Debugf("UpdateUserName service called for user ID: %s", userID)
+
+	if userID == "" {
+		return nil, errors.New("user ID cannot be empty")
+	}
+
+	userStore := stores.NewUserStore()
+	user, err := userStore.UpdateUserName(userID, req.Name)
+	if err != nil {
+		log.Errorf("Error updating user name: %v", err)
+		return nil, err
+	}
+
+	log.Infof("User name updated successfully: %s", userID)
+	return user, nil
+}
+
+// UpdateUserEmail updates only the email of a user
+func UpdateUserEmail(userID string, req *dto.UpdateUserEmailRequest) (*models.User, error) {
+	log.Debugf("UpdateUserEmail service called for user ID: %s", userID)
+
+	if userID == "" {
+		return nil, errors.New("user ID cannot be empty")
+	}
+
+	userStore := stores.NewUserStore()
+	user, err := userStore.UpdateUserEmail(userID, req.Email)
+	if err != nil {
+		log.Errorf("Error updating user email: %v", err)
+		return nil, err
+	}
+
+	log.Infof("User email updated successfully: %s", userID)
+	return user, nil
+}
+
+// UpdateUserProfilePic updates only the profile picture of a user
+func UpdateUserProfilePic(userID string, req *dto.UpdateUserProfilePicRequest) (*models.User, error) {
+	log.Debugf("UpdateUserProfilePic service called for user ID: %s", userID)
+
+	if userID == "" {
+		return nil, errors.New("user ID cannot be empty")
+	}
+
+	userStore := stores.NewUserStore()
+	user, err := userStore.UpdateUserProfilePic(userID, req.ProfilePic)
+	if err != nil {
+		log.Errorf("Error updating user profile picture: %v", err)
+		return nil, err
+	}
+
+	log.Infof("User profile picture updated successfully: %s", userID)
+	return user, nil
+}
+
+// UpdateUserCurrency updates only the currency of a user
+func UpdateUserCurrency(userID string, req *dto.UpdateUserCurrencyRequest) (*models.User, error) {
+	log.Debugf("UpdateUserCurrency service called for user ID: %s", userID)
+
+	if userID == "" {
+		return nil, errors.New("user ID cannot be empty")
+	}
+
+	userStore := stores.NewUserStore()
+	user, err := userStore.UpdateUserCurrency(userID, req.CurrencyCode, req.CurrencyName)
+	if err != nil {
+		log.Errorf("Error updating user currency: %v", err)
+		return nil, err
+	}
+
+	log.Infof("User currency updated successfully: %s", userID)
+	return user, nil
+}
+
+// UpdateUserFirebaseUID updates only the Firebase UID of a user
+func UpdateUserFirebaseUID(userID string, req *dto.UpdateUserFirebaseUIDRequest) (*models.User, error) {
+	log.Debugf("UpdateUserFirebaseUID service called for user ID: %s", userID)
+
+	if userID == "" {
+		return nil, errors.New("user ID cannot be empty")
+	}
+
+	userStore := stores.NewUserStore()
+	user, err := userStore.UpdateUserFirebaseUID(userID, req.FirebaseUID)
+	if err != nil {
+		log.Errorf("Error updating user Firebase UID: %v", err)
+		return nil, err
+	}
+
+	log.Infof("User Firebase UID updated successfully: %s", userID)
+	return user, nil
 }
 
 // func CreateUser(row *models.Person) (*models.Person, error) {

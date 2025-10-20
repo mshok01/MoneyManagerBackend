@@ -263,3 +263,15 @@ func (us *UserStore) UpdateUserIsActive(userID string, isActive int) (*models.Us
 		return nil
 	})
 }
+
+// UpdateUserFirebaseUID updates only the firebaseUID field of a user
+func (us *UserStore) UpdateUserFirebaseUID(userID string, firebaseUID string) (*models.User, error) {
+	if firebaseUID == "" {
+		return nil, errors.New("firebase UID cannot be empty")
+	}
+
+	return us.withLockedUser(userID, "UpdateUserFirebaseUID", func(user *models.User) error {
+		user.FirebaseUID = firebaseUID
+		return nil
+	})
+}

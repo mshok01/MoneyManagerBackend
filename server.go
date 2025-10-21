@@ -29,6 +29,7 @@ func init() {
 	}
 
 	LOG_LEVEL := os.Getenv("LOG_LEVEL")
+
 	switch LOG_LEVEL {
 	case "TRACE":
 		log.SetLevel(log.TraceLevel)
@@ -104,7 +105,8 @@ func main() {
 	// Auth routes (public - no authentication required)
 	auth := v1.Group("/auth")
 	auth.GET("/ping", handlers.AuthPing)
-	auth.POST("/anonymous", handlers.AnonymousAuth)
+	auth.POST("/register", handlers.AnonymousAuth)
+	auth.GET("/remove-user/:firebaseUID", handlers.RemoveUserDetailsFromFirebase)
 	auth.POST("/link-account", handlers.LinkNewGoogleAccount)
 	// auth.POST("/merge-anonymous", handlers.MergeAnonymousAccount)
 	auth.POST("/link-existing-account", handlers.LinkExistingGoogleAccount)

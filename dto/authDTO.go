@@ -13,6 +13,16 @@ type AnonymousAuthRequest struct {
 	FCMToken        string            `json:"fcmToken"` // optional
 }
 
+type SocialSignInRequest struct {
+	FirebaseIdToken string            `json:"firebaseIdToken" validate:"required"`
+	FirebaseUid     string            `json:"firebaseUid" validate:"required"`
+	DeviceId        string            `json:"deviceId" validate:"required"`
+	User            CreateUserRequest `json:"user" validate:"required"`
+	Device          DeviceAuthRequest `json:"device" validate:"required"`
+	FCMToken        string            `json:"fcmToken"` // optional
+	IsGoogle        bool              `json:"isGoogle" validate:"required"`
+}
+
 // AnonymousAuthResponse represents the response for anonymous authentication
 type AnonymousAuthResponse struct {
 	User          *models.User    `json:"user"`

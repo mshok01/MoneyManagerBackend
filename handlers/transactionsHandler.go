@@ -9,6 +9,12 @@ import (
 	log "github.com/sirupsen/logrus"
 )
 
+func TransactionsPing(c echo.Context) error {
+	log.Debugf("TransactionsPing handler called")
+	response := services.TransactionsPing()
+	return c.JSON(http.StatusOK, map[string]string{"message": response})
+}
+
 // GetUserTransactions handles GET request to retrieve user's transactions
 func GetUserTransactions(c echo.Context) error {
 	log.Debugf("GetUserTransactions handler called")

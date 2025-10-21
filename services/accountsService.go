@@ -574,6 +574,23 @@ func UpdateAccountCurrency(accountID string, userID string, baseCurrency string,
 	return updatedAccount, nil
 }
 
+func GetUserAccounts(userID string) ([]*models.Account, error) {
+	log.Debugf("GetUserAccounts service called for user ID: %s", userID)
+
+	if userID == "" {
+		return nil, errors.New("user ID cannot be empty")
+	}
+
+	accountStore := stores.NewAccountStore()
+	accounts, err := accountStore.GetAccountsForUser(userID)
+	if err != nil {
+		log.Errorf("Error retrieving accounts for user %s: %v", userID, err)
+		return nil, err
+	}
+
+	return accounts, nil
+}
+
 // func CreateGroup(row *models.Group) error {
 // 	row.Id = utils.GenerateId()
 // 	row.Status = conf.STATUS_ACTIVE

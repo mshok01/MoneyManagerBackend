@@ -7,6 +7,7 @@ import (
 	log "github.com/sirupsen/logrus"
 
 	"github.com/moneymanager/moneymanager-backend/dto"
+	auth "github.com/moneymanager/moneymanager-backend/middleware"
 	"github.com/moneymanager/moneymanager-backend/services"
 )
 
@@ -177,6 +178,26 @@ func LinkNewGoogleAccount(c echo.Context) error {
 	return c.JSON(http.StatusOK, response)
 }
 
+func RemoveUserDetailsFromFirebase(c echo.Context) error {
+	log.Debugf("RemoveUserDetailsFromFirebase handler called")
+
+	// get firebase uid from param
+	firebaseUID := c.Param("firebaseUID")
+	if firebaseUID == "" {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "Firebase UID is required"})
+	}
+
+	// call delete user from auth middleware
+	err := auth.DeleteUser(firebaseUID)
+	if err != nil {
+		log.Errorf("DeleteUser service failed: %v", err)
+		return c.JSON(http.StatusInternalServerError, map[string]string{
+			"error": "Failed to delete user: " + err.Error(),
+		})
+	}
+	return c.JSON(http.StatusOK, map[string]string{"message": "User details removed successfully"})
+}
+
 // MergeAnonymousAccount godoc
 // func MergeAnonymousAccount(c echo.Context) error {
 // 	log.Debugf("MergeAnonymousAccount handler called")
@@ -256,13 +277,5 @@ func LinkExistingGoogleAccount(c echo.Context) error {
 func AuthPing(c echo.Context) error {
 	log.Debugf("AuthPing handler called")
 	response := services.AuthPing()
-	return c.JSON(http.StatusOK, map[string]string{"message": response})
-}
-
-// Ping handlers for each service
-
-func TransactionsPing(c echo.Context) error {
-	log.Debugf("TransactionsPing handler called")
-	response := services.TransactionsPing()
 	return c.JSON(http.StatusOK, map[string]string{"message": response})
 }

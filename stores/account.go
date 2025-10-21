@@ -1,7 +1,9 @@
 package stores
 
 import (
+	"encoding/json"
 	"errors"
+	"slices"
 	"sync"
 	"time"
 
@@ -274,4 +276,37 @@ func (as *AccountStore) UpdateAccountBaseCurrency(accountID string, baseCurrency
 		account.BaseCurrencyName = baseCurrencyName
 		return nil
 	})
+}
+
+// GetAccountsForUser retrieves all accounts for a user
+func (as *AccountStore) GetAccountsForUser(userID string) ([]*models.Account, error) {
+	if userID == "" {
+		return nil, errors.New("user ID cannot be empty")
+	}
+
+	// Query for all active accounts and filter by Members array
+	rows, err := mmdb.GetRecordsGivenCondition(conf.TABLE_ACCOUNTS, "IsActive", 1, "==")
+	if err != nil {
+		log.Errorf("Error retrieving accounts: %v", err)
+		return nil, err
+	}
+
+	// Convert list.List to []*models.Account and filter by Members array
+	var accounts []*models.Account
+	for e := rows.Front(); e != nil; e = e.Next() {
+		account := &models.Account{}
+		// Convert map to Account struct
+		if data, ok := e.Value.(map[string]interface{}); ok {
+			// Use JSON marshaling to convert map to struct
+			jsonData, _ := json.Marshal(data)
+			json.Unmarshal(jsonData, account)
+
+			// Filter accounts where user is in Members array
+			if slices.Contains(account.Members, userID) {
+				accounts = append(accounts, account)
+			}
+		}
+	}
+
+	return accounts, nil
 }

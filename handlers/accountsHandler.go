@@ -50,7 +50,7 @@ func CreateAccount(c echo.Context) error {
 	log.Debugf("CreateAccount handler called")
 
 	// Get user ID from context
-	userID, ok := c.Get("user_id").(string)
+	userID, ok := c.Get("UserId").(string)
 	if !ok || userID == "" {
 		log.Errorf("User ID not found in context")
 		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "Unauthorized"})
@@ -90,7 +90,7 @@ func UpdateAccount(c echo.Context) error {
 	log.Debugf("UpdateAccount handler called")
 
 	// Get user ID from context
-	userID, ok := c.Get("user_id").(string)
+	userID, ok := c.Get("UserId").(string)
 	if !ok || userID == "" {
 		log.Errorf("User ID not found in context")
 		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "Unauthorized"})
@@ -125,7 +125,7 @@ func DeleteAccount(c echo.Context) error {
 	log.Debugf("DeleteAccount handler called")
 
 	// Get user ID from context
-	userID, ok := c.Get("user_id").(string)
+	userID, ok := c.Get("UserId").(string)
 	if !ok || userID == "" {
 		log.Errorf("User ID not found in context")
 		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "Unauthorized"})
@@ -153,7 +153,7 @@ func DeleteAccount(c echo.Context) error {
 func UpdateAccountPic(c echo.Context) error {
 	log.Debugf("UpdateAccountPic handler called")
 
-	userID, ok := c.Get("user_id").(string)
+	userID, ok := c.Get("UserId").(string)
 	if !ok || userID == "" {
 		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "Unauthorized"})
 	}
@@ -190,7 +190,7 @@ func UpdateAccountPic(c echo.Context) error {
 func UpdateAccountName(c echo.Context) error {
 	log.Debugf("UpdateAccountName handler called")
 
-	userID, ok := c.Get("user_id").(string)
+	userID, ok := c.Get("UserId").(string)
 	if !ok || userID == "" {
 		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "Unauthorized"})
 	}
@@ -227,7 +227,7 @@ func UpdateAccountName(c echo.Context) error {
 func UpdateAccountDescription(c echo.Context) error {
 	log.Debugf("UpdateAccountDescription handler called")
 
-	userID, ok := c.Get("user_id").(string)
+	userID, ok := c.Get("UserId").(string)
 	if !ok || userID == "" {
 		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "Unauthorized"})
 	}
@@ -260,7 +260,7 @@ func UpdateAccountDescription(c echo.Context) error {
 func AddMember(c echo.Context) error {
 	log.Debugf("AddMember handler called")
 
-	userID, ok := c.Get("user_id").(string)
+	userID, ok := c.Get("UserId").(string)
 	if !ok || userID == "" {
 		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "Unauthorized"})
 	}
@@ -297,7 +297,7 @@ func AddMember(c echo.Context) error {
 func AddAdmin(c echo.Context) error {
 	log.Debugf("AddAdmin handler called")
 
-	userID, ok := c.Get("user_id").(string)
+	userID, ok := c.Get("UserId").(string)
 	if !ok || userID == "" {
 		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "Unauthorized"})
 	}
@@ -334,7 +334,7 @@ func AddAdmin(c echo.Context) error {
 func RemoveMember(c echo.Context) error {
 	log.Debugf("RemoveMember handler called")
 
-	userID, ok := c.Get("user_id").(string)
+	userID, ok := c.Get("UserId").(string)
 	if !ok || userID == "" {
 		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "Unauthorized"})
 	}
@@ -366,7 +366,7 @@ func RemoveMember(c echo.Context) error {
 func RemoveAdmin(c echo.Context) error {
 	log.Debugf("RemoveAdmin handler called")
 
-	userID, ok := c.Get("user_id").(string)
+	userID, ok := c.Get("UserId").(string)
 	if !ok || userID == "" {
 		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "Unauthorized"})
 	}
@@ -398,7 +398,7 @@ func RemoveAdmin(c echo.Context) error {
 func ExitAccount(c echo.Context) error {
 	log.Debugf("ExitAccount handler called")
 
-	userID, ok := c.Get("user_id").(string)
+	userID, ok := c.Get("UserId").(string)
 	if !ok || userID == "" {
 		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "Unauthorized"})
 	}
@@ -422,7 +422,7 @@ func ExitAccount(c echo.Context) error {
 func UpdateAccountCurrency(c echo.Context) error {
 	log.Debugf("UpdateAccountCurrency handler called")
 
-	userID, ok := c.Get("user_id").(string)
+	userID, ok := c.Get("UserId").(string)
 	if !ok || userID == "" {
 		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "Unauthorized"})
 	}

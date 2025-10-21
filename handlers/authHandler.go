@@ -131,6 +131,122 @@ func AnonymousAuth(c echo.Context) error {
 	return c.JSON(http.StatusCreated, response)
 }
 
+// LinkNewGoogleAccount godoc
+// @Summary Link a new Google account to an anonymous account
+// @Tags Auth
+// @Accept json
+// @Produce json
+// @Param request body dto.LinkAccountRequest true "Link account request"
+// @Success 200 {object} dto.LinkAccountResponse "Account linked successfully"
+// @Failure 400 {object} map[string]string "Invalid request"
+// @Failure 401 {object} map[string]string "Token verification failed"
+// @Failure 500 {object} map[string]string "Internal server error"
+// @Router /auth/link-account [post]
+func LinkNewGoogleAccount(c echo.Context) error {
+	log.Debugf("LinkNewGoogleAccount handler called")
+
+	// Parse request
+	req := new(dto.LinkAccountRequest)
+	if err := c.Bind(req); err != nil {
+		log.Errorf("Failed to bind request: %v", err)
+		return c.JSON(http.StatusBadRequest, map[string]string{
+			"error": "Invalid request body",
+		})
+	}
+
+	// Validate request
+	if err := c.Validate(req); err != nil {
+		log.Errorf("Request validation failed: %v", err)
+		return c.JSON(http.StatusBadRequest, map[string]string{
+			"error": "Validation failed: " + err.Error(),
+		})
+	}
+
+	log.Debugf("LinkNewGoogleAccount request validated")
+
+	// Call service
+	response, err := services.LinkNewGoogleAccount(req)
+	if err != nil {
+		log.Errorf("LinkNewGoogleAccount service failed: %v", err)
+		return c.JSON(http.StatusInternalServerError, map[string]string{
+			"error": "Account linking failed: " + err.Error(),
+		})
+	}
+
+	log.Debugf("LinkNewGoogleAccount completed successfully")
+	return c.JSON(http.StatusOK, response)
+}
+
+// MergeAnonymousAccount godoc
+// func MergeAnonymousAccount(c echo.Context) error {
+// 	log.Debugf("MergeAnonymousAccount handler called")
+
+// 	// Parse request
+// 	req := new(dto.MergeAnonymousAccountRequest)
+// 	if err := c.Bind(req); err != nil {
+// 		log.Errorf("Failed to bind request: %v", err)
+// 		return c.JSON(http.StatusBadRequest, map[string]string{
+// 			"error": "Invalid request body",
+// 		})
+// 	}
+
+// 	// Validate request
+// 	if err := c.Validate(req); err != nil {
+// 		log.Errorf("Request validation failed: %v", err)
+// 		return c.JSON(http.StatusBadRequest, map[string]string{
+// 			"error": "Validation failed: " + err.Error(),
+// 		})
+// 	}
+
+// 	log.Debugf("MergeAnonymousAccount request validated")
+// }
+
+// LinkExistingGoogleAccount godoc
+// @Summary Link an existing Google account with data migration
+// @Tags Auth
+// @Accept json
+// @Produce json
+// @Param request body dto.LinkExistingAccountRequest true "Link existing account request"
+// @Success 200 {object} dto.LinkExistingAccountResponse "Account linked and data merged successfully"
+// @Failure 400 {object} map[string]string "Invalid request"
+// @Failure 401 {object} map[string]string "Token verification failed"
+// @Failure 500 {object} map[string]string "Internal server error"
+// @Router /auth/link-existing-account [post]
+func LinkExistingGoogleAccount(c echo.Context) error {
+	log.Debugf("LinkExistingGoogleAccount handler called")
+
+	// Parse request
+	req := new(dto.LinkExistingAccountRequest)
+	if err := c.Bind(req); err != nil {
+		log.Errorf("Failed to bind request: %v", err)
+		return c.JSON(http.StatusBadRequest, map[string]string{
+			"error": "Invalid request body",
+		})
+	}
+
+	// Validate request
+	if err := c.Validate(req); err != nil {
+		log.Errorf("Request validation failed: %v", err)
+		return c.JSON(http.StatusBadRequest, map[string]string{
+			"error": "Validation failed: " + err.Error(),
+		})
+	}
+
+	log.Debugf("LinkExistingGoogleAccount request validated")
+
+	// Call service
+	response, err := services.LinkExistingGoogleAccount(req)
+	if err != nil {
+		log.Errorf("LinkExistingGoogleAccount service failed: %v", err)
+		return c.JSON(http.StatusInternalServerError, map[string]string{
+			"error": "Account linking failed: " + err.Error(),
+		})
+	}
+
+	log.Debugf("LinkExistingGoogleAccount completed successfully")
+	return c.JSON(http.StatusOK, response)
+}
+
 // AuthPing godoc
 // @Summary Ping auth service
 // @Tags Auth

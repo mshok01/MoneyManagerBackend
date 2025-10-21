@@ -37,3 +37,41 @@ type DeviceAuthRequest struct {
 	Timezone           string `json:"timezone"`           // optional
 	TimezoneOffset     int    `json:"timezoneOffset"`     // optional
 }
+
+// LinkAccountRequest represents a request to link a new Google account
+// Used when user is linking Google account for the first time
+type LinkAccountRequest struct {
+	AnonymousIdToken string `json:"anonymousIdToken" validate:"required"`
+	Email            string `json:"email" validate:"required,email"`
+	Name             string `json:"name"`
+	ProfilePic       string `json:"profilePic"` // optional
+}
+
+// LinkAccountResponse represents the response after linking a new Google account
+type LinkAccountResponse struct {
+	User *models.User `json:"user"`
+}
+
+// MergeAnonymousAccountRequest represents a request to merge anonymous account data
+type MergeAnonymousAccountRequest struct {
+	AnonymouseUserId string `json:"anonymouseUserId" validate:"required"`
+	FirebaseUUID     string `json:"firebaseUUID" validate:"required"`
+	DeviceId         string `json:"deviceId" validate:"required"`
+}
+
+// LinkExistingAccountRequest represents a request to link an existing Google account
+// Used when user is linking Google account that already has user data
+type LinkExistingAccountRequest struct {
+	AnonymousIdToken string `json:"anonymousIdToken" validate:"required"`
+	GoogleIdToken    string `json:"googleIdToken" validate:"required"`
+	AnonymousUserId  string `json:"anonymousUserId" validate:"required"`
+	GoogleUserId     string `json:"googleUserId" validate:"required"`
+}
+
+// LinkExistingAccountResponse represents the response after linking an existing Google account
+type LinkExistingAccountResponse struct {
+	User          *models.User           `json:"user"`
+	AuthToken     string                 `json:"authToken"`     // JWT token
+	FirebaseToken string                 `json:"firebaseToken"` // Firebase custom token
+	MergedData    map[string]interface{} `json:"mergedData"`    // Data migration status
+}

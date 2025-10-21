@@ -105,6 +105,9 @@ func main() {
 	auth := v1.Group("/auth")
 	auth.GET("/ping", handlers.AuthPing)
 	auth.POST("/anonymous", handlers.AnonymousAuth)
+	auth.POST("/link-account", handlers.LinkNewGoogleAccount)
+	// auth.POST("/merge-anonymous", handlers.MergeAnonymousAccount)
+	auth.POST("/link-existing-account", handlers.LinkExistingGoogleAccount)
 
 	// Users routes
 	users := v1.Group("/users")

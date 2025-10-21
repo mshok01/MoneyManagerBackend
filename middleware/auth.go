@@ -42,7 +42,7 @@ func IsValidToken(idToken string) bool {
 	return true
 }
 
-func SetPersonIdClaim(idToken string, userId string) (string, error) {
+func SetUserIdClaim(idToken string, userId string) (string, error) {
 
 	ctx := context.Background()
 	// verify token
@@ -53,14 +53,14 @@ func SetPersonIdClaim(idToken string, userId string) (string, error) {
 	}
 
 	// sToken
-	if _, userId := sToken.Claims["userId"]; userId {
+	if _, userId := sToken.Claims["UserId"]; userId {
 		return "", errors.New("user already has a userId claim")
 	}
 
 	uid := sToken.UID
 
 	claimsMap := map[string]interface{}{
-		"userId": userId,
+		"UserId": userId,
 	}
 
 	err = client.SetCustomUserClaims(ctx, uid, claimsMap)
@@ -91,8 +91,8 @@ func VerifyIdToken(idToken string) (string, error) {
 	}
 
 	// sToken
-	if _, hasUserId := sToken.Claims["userId"]; hasUserId {
-		uid := sToken.Claims["userId"].(string)
+	if _, hasUserId := sToken.Claims["UserId"]; hasUserId {
+		uid := sToken.Claims["UserId"].(string)
 
 		return uid, nil
 	}
@@ -110,13 +110,13 @@ func GetUID(idToken string) (string, error) {
 		return "", err
 	}
 
-	if _, hasUserID := sToken.Claims["user_id"]; hasUserID {
-		user_id := sToken.Claims["user_id"].(string)
+	if _, hasUserID := sToken.Claims["UserId"]; hasUserID {
+		UserId := sToken.Claims["UserId"].(string)
 
-		return user_id, nil
+		return UserId, nil
 	}
 
-	return "", errors.New("user_id not found")
+	return "", errors.New("UserId not found")
 }
 
 func DeleteUser(uid string) error {
@@ -157,7 +157,7 @@ func JWTAuth(next echo.HandlerFunc) echo.HandlerFunc {
 		}
 
 		// Set userId in context
-		c.Set("userId", userId)
+		c.Set("UserId", userId)
 
 		return next(c)
 	}
@@ -193,4 +193,42 @@ func GetUserInfo(uuid string) (*auth.UserRecord, error) {
 		return nil, err
 	}
 	return user, nil
+}
+
+// GetUserIdFromToken extracts the userId claim from a Firebase ID token
+// Returns the userId if valid, otherwise returns error
+func GetUserIdFromToken(idToken string) (string, error) {
+	log.Debugf("Extracting userId from token")
+	ctx := context.Background()
+	sToken, err := client.VerifyIDToken(ctx, idToken)
+	if err != nil {
+		log.Errorf("Token verification failed: %v", err)
+		return "", err
+	}
+
+	// Check if token has userId claim
+	if userIdClaim, hasUserId := sToken.Claims["UserId"]; hasUserId {
+		userId := userIdClaim.(string)
+		log.Debugf("Successfully extracted userId: %s", userId)
+		return userId, nil
+	}
+
+	log.Errorf("Token does not have userId claim")
+	return "", errors.New("token does not have userId claim")
+}
+
+// GetFirebaseUIDFromToken extracts the Firebase UID from a Firebase ID token
+// Returns the Firebase UID if valid, otherwise returns error
+func GetFirebaseUIDFromToken(idToken string) (string, error) {
+	log.Debugf("Extracting Firebase UID from token")
+	ctx := context.Background()
+	sToken, err := client.VerifyIDToken(ctx, idToken)
+	if err != nil {
+		log.Errorf("Token verification failed: %v", err)
+		return "", err
+	}
+
+	uid := sToken.UID
+	log.Debugf("Successfully extracted Firebase UID: %s", uid)
+	return uid, nil
 }

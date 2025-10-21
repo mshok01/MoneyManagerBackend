@@ -275,3 +275,12 @@ func (us *UserStore) UpdateUserFirebaseUID(userID string, firebaseUID string) (*
 		return nil
 	})
 }
+
+func (us *UserStore) UpdateUserPersonalDetails(userID string, email string, name string, pic string) (*models.User, error) {
+	return us.withLockedUser(userID, "UpdateUserPersonalDetails", func(user *models.User) error {
+		user.Email = email
+		user.Name = name
+		user.ProfilePic = pic
+		return nil
+	})
+}

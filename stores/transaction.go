@@ -1,14 +1,17 @@
 package stores
 
 import (
+	"context"
 	"errors"
 	"sync"
 	"time"
 
+	"cloud.google.com/go/firestore"
 	"github.com/moneymanager/moneymanager-backend/conf"
 	"github.com/moneymanager/moneymanager-backend/mmdb"
 	"github.com/moneymanager/moneymanager-backend/models"
 	log "github.com/sirupsen/logrus"
+	"google.golang.org/api/iterator"
 )
 
 // TransactionStore handles all storage and retrieval operations for transactions
@@ -269,4 +272,50 @@ func (ts *TransactionStore) UpdateTransactionTransactionDate(transactionID strin
 		transaction.TransactionDate = transactionDate
 		return nil
 	})
+}
+
+// GetTransactionsByAccountAndTimestamp retrieves up to 50 transactions for an account before a given timestamp
+// Returns transactions in decreasing order (newest first)
+func (ts *TransactionStore) GetTransactionsByAccountAndTimestamp(accountID string, timestamp int64, limit int) ([]*models.Transaction, error) {
+	if accountID == "" {
+		return nil, errors.New("account ID cannot be empty")
+	}
+	if limit <= 0 {
+		limit = 50 // default limit
+	}
+
+	log.Debugf("Retrieving transactions for account %s before timestamp %d with limit %d", accountID, timestamp, limit)
+
+	ctx := context.Background()
+	query := mmdb.Client.
+		Collection(mmdb.GetCollectionName(conf.TABLE_TRANSACTIONS)).
+		Where("AccountID", "==", accountID).
+		Where("TransactionDate", "<", timestamp).
+		OrderBy("TransactionDate", firestore.Desc).
+		Limit(limit)
+
+	iter := query.Documents(ctx)
+	defer iter.Stop()
+
+	var transactions []*models.Transaction
+	for {
+		doc, err := iter.Next()
+		if err == iterator.Done {
+			break
+		}
+		if err != nil {
+			log.Errorf("Error iterating transactions: %v", err)
+			return nil, err
+		}
+
+		txn := &models.Transaction{}
+		if err := doc.DataTo(txn); err != nil {
+			log.Errorf("Error converting document to transaction: %v", err)
+			return nil, err
+		}
+		transactions = append(transactions, txn)
+	}
+
+	log.Debugf("Retrieved %d transactions for account %s", len(transactions), accountID)
+	return transactions, nil
 }

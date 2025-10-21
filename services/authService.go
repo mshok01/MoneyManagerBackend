@@ -35,36 +35,76 @@ func AnonymousAuth(req *dto.AnonymousAuthRequest) (*dto.AnonymousAuthResponse, e
 		return nil, utils.NewError(errors.New("Invalid Firebase token"))
 	}
 
-	// Step 2: Create user record
-	log.Debugf("Creating user record")
-	userId := utils.GenerateId()
-	userReq := &dto.CreateUserRequest{
-		ID:           userId,
-		Name:         req.User.Name,
-		Email:        req.User.Email,
-		ProfilePic:   req.User.ProfilePic,
-		CurrencyCode: req.User.CurrencyCode,
-		CurrencyName: req.User.CurrencyName,
-		FirebaseUID:  req.FirebaseUid,
-		IsActive:     1,
-	}
+	var user *models.User
+	var accounts []*models.Account
 
-	user, err := CreateUser(userReq)
+	// check users table if firebaseUID exists
+	user, err := mmdb.GetUserByFirebaseUID(req.FirebaseUid)
 	if err != nil {
-		log.Errorf("Failed to create user: %v", err)
-		return nil, err
-	}
-	log.Debugf("User created successfully: %s", user.ID)
+		log.Errorf("Failed to get user by firebaseUID: %v", err)
+		// record might not exists, so new user
 
-	// Step 3: Set userId claim in Firebase custom token
-	log.Debugf("Setting userId claim in Firebase")
-	firebaseToken, err := authMiddleware.SetUserIdClaim(req.FirebaseIdToken, user.ID)
-	if err != nil {
-		log.Errorf("Failed to set userId claim: %v", err)
-		// Continue anyway - this is not critical
-		firebaseToken = ""
+		// Step 2: Create user record
+		log.Debugf("Creating user record")
+		userId := utils.GenerateId()
+		userReq := &dto.CreateUserRequest{
+			ID:           userId,
+			Name:         req.User.Name,
+			Email:        req.User.Email,
+			ProfilePic:   req.User.ProfilePic,
+			CurrencyCode: req.User.CurrencyCode,
+			CurrencyName: req.User.CurrencyName,
+			FirebaseUID:  req.FirebaseUid,
+			IsActive:     1,
+		}
+
+		user, err = CreateUser(userReq)
+		if err != nil {
+			log.Errorf("Failed to create user: %v", err)
+			return nil, err
+		}
+		log.Debugf("User created successfully: %s", user.ID)
+
+		// Step 3: Set userId claim in Firebase custom token
+		log.Debugf("Setting userId claim in Firebase")
+		firebaseToken, err := authMiddleware.SetUserIdClaim(req.FirebaseIdToken, user.ID)
+		if err != nil {
+			log.Errorf("Failed to set userId claim: %v", err)
+			// Continue anyway - this is not critical
+			firebaseToken = ""
+		}
+		log.Debugf("Firebase custom token generated: %s", firebaseToken)
+
+		// Step 5: Create default account
+		log.Debugf("Creating default account")
+		accountReq := &dto.AccountCreateRequest{
+			Name:             "Main Account",
+			Description:      "Your primary account for tracking expenses and income",
+			BaseCurrency:     user.CurrencyCode,
+			BaseCurrencyName: user.CurrencyName,
+			AccountType:      0, // 0 for personal account
+		}
+
+		account, err := CreateAccount(accountReq, user.ID)
+		if err != nil {
+			log.Errorf("Failed to create default account: %v", err)
+			// Don't fail the entire auth flow if account creation fails
+		}
+		log.Debugf("Default account created successfully")
+
+		// add account to accounts array
+		accounts = append(accounts, account)
+	} else {
+		log.Debugf("User already exists: %s", user.ID)
+		// fetch accounts
+		accounts, err = GetUserAccounts(user.ID)
+		if err != nil {
+			log.Errorf("Failed to get user accounts: %v", err)
+			// Don't fail the entire auth flow if account fetch fails
+			accounts = nil
+		}
+		log.Debugf("User accounts fetched successfully")
 	}
-	log.Debugf("Firebase custom token generated: %s", firebaseToken)
 
 	// Step 4: Create device record
 	log.Debugf("Creating device record")
@@ -99,40 +139,13 @@ func AnonymousAuth(req *dto.AnonymousAuthRequest) (*dto.AnonymousAuthResponse, e
 	}
 	log.Debugf("Device created successfully: %s", deviceModel.ID)
 
-	// Step 5: Create default account
-	log.Debugf("Creating default account")
-	accountReq := &dto.AccountCreateRequest{
-		Name:             "Main Account",
-		Description:      "Your primary account for tracking expenses and income",
-		BaseCurrency:     user.CurrencyCode,
-		BaseCurrencyName: user.CurrencyName,
-		AccountType:      0, // 0 for personal account
-	}
-
-	account, err := CreateAccount(accountReq, user.ID)
-	if err != nil {
-		log.Errorf("Failed to create default account: %v", err)
-		// Don't fail the entire auth flow if account creation fails
-		account = nil
-	}
-	log.Debugf("Default account created successfully")
-
-	// Step 6: Create JWT token
-	log.Debugf("Creating JWT token")
-	jwtToken, err := authMiddleware.CreateToken(user.ID, deviceModel.ID)
-	if err != nil {
-		log.Errorf("Failed to create JWT token: %v", err)
-		return nil, err
-	}
-	log.Debugf("JWT token created successfully")
-
 	// Return response
 	response := &dto.AnonymousAuthResponse{
 		User:          user,
-		Account:       account,
+		Accounts:      accounts,
 		Device:        deviceModel,
-		AuthToken:     jwtToken,
-		FirebaseToken: firebaseToken,
+		AuthToken:     "",
+		FirebaseToken: "",
 	}
 
 	log.Debugf("AnonymousAuth completed successfully")

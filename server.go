@@ -186,6 +186,7 @@ func main() {
 	transactions.GET("/ping", handlers.TransactionsPing)
 	transactions.GET("", handlers.GetUserTransactions, authMiddleware.JWTAuth)
 	transactions.GET("/:id", handlers.GetTransaction, authMiddleware.JWTAuth)
+	transactions.POST("/by-account-timestamp", handlers.GetTransactionsByAccountAndTimestamp, authMiddleware.JWTAuth)
 	transactions.POST("", handlers.AddTransaction, authMiddleware.APIKeyAuth)
 	transactions.PUT("/:id", handlers.UpdateTransaction, authMiddleware.APIKeyAuth)
 	transactions.DELETE("/:id", handlers.DeleteTransaction, authMiddleware.APIKeyAuth)

@@ -20,7 +20,7 @@ func GetUserTransactions(c echo.Context) error {
 	log.Debugf("GetUserTransactions handler called")
 
 	// Get user ID from context (set by JWT middleware)
-	userID, ok := c.Get("userId").(string)
+	userID, ok := c.Get("UserId").(string)
 	if !ok || userID == "" {
 		log.Errorf("User ID not found in context")
 		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "Unauthorized"})
@@ -42,7 +42,7 @@ func GetTransaction(c echo.Context) error {
 	log.Debugf("GetTransaction handler called")
 
 	// Get user ID from context (set by JWT middleware)
-	userID, ok := c.Get("userId").(string)
+	userID, ok := c.Get("UserId").(string)
 	if !ok || userID == "" {
 		log.Errorf("User ID not found in context")
 		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "Unauthorized"})
@@ -349,4 +349,34 @@ func UpdateTransactionDate(c echo.Context) error {
 
 	log.Infof("Transaction date updated successfully: %s", transaction.ID)
 	return c.JSON(http.StatusOK, transaction)
+}
+
+// GetTransactionsByAccountAndTimestamp handles GET request to retrieve transactions by account and timestamp
+func GetTransactionsByAccountAndTimestamp(c echo.Context) error {
+	log.Debugf("GetTransactionsByAccountAndTimestamp handler called")
+
+	// Parse request body
+	req := new(dto.GetTransactionsByAccountAndTimestampRequest)
+	if err := c.Bind(req); err != nil {
+		log.Errorf("Error binding request: %v", err)
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "Invalid request body"})
+	}
+
+	// Validate mandatory fields
+	if req.AccountID == "" {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "AccountID is required"})
+	}
+	if req.Timestamp <= 0 {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "Timestamp must be greater than 0"})
+	}
+
+	// Call service to get transactions
+	transactions, err := services.GetTransactionsByAccountAndTimestamp(req.AccountID, req.Timestamp)
+	if err != nil {
+		log.Errorf("Error retrieving transactions: %v", err)
+		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Failed to retrieve transactions"})
+	}
+
+	log.Infof("Transactions retrieved successfully for account %s, count: %d", req.AccountID, len(transactions))
+	return c.JSON(http.StatusOK, transactions)
 }

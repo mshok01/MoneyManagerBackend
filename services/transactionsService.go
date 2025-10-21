@@ -445,3 +445,27 @@ func UpdateTransactionDate(transactionID string, req *dto.UpdateTransactionDateR
 	log.Infof("Transaction date updated successfully: %s", transaction.ID)
 	return transaction, nil
 }
+
+// GetTransactionsByAccountAndTimestamp retrieves up to 50 transactions for an account before a given timestamp
+// Returns transactions in decreasing order (newest first)
+func GetTransactionsByAccountAndTimestamp(accountID string, timestamp int64) ([]*models.Transaction, error) {
+	log.Debugf("GetTransactionsByAccountAndTimestamp service called for accountID: %s, timestamp: %d", accountID, timestamp)
+
+	if accountID == "" {
+		return nil, errors.New("account ID cannot be empty")
+	}
+	if timestamp <= 0 {
+		return nil, errors.New("timestamp must be greater than 0")
+	}
+
+	// Call store to get transactions
+	transactionStore := stores.NewTransactionStore()
+	transactions, err := transactionStore.GetTransactionsByAccountAndTimestamp(accountID, timestamp, 50)
+	if err != nil {
+		log.Errorf("Error retrieving transactions: %v", err)
+		return nil, err
+	}
+
+	log.Debugf("Transactions retrieved successfully for account %s, count: %d", accountID, len(transactions))
+	return transactions, nil
+}

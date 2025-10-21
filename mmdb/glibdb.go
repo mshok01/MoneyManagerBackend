@@ -18,6 +18,7 @@ import (
 	log "github.com/sirupsen/logrus"
 	"google.golang.org/api/iterator"
 
+	"github.com/moneymanager/moneymanager-backend/conf"
 	"github.com/moneymanager/moneymanager-backend/firebase_utils"
 	"github.com/moneymanager/moneymanager-backend/models"
 	"github.com/moneymanager/moneymanager-backend/utils"
@@ -227,7 +228,7 @@ func GetRecordByCondition(collection string, field string, value string, structR
 
 func GetUserByFirebaseUID(fireUUID string) (*models.User, error) {
 	ctx := context.Background()
-	iter := Client.Collection(GetCollectionName("persons")).Where("FirebaseUID", "array-contains", fireUUID).Documents(ctx)
+	iter := Client.Collection(GetCollectionName(conf.TABLE_USERS)).Where("FirebaseUID", "==", fireUUID).Documents(ctx)
 	doc, err := iter.Next()
 	if err != nil {
 		if err == iterator.Done {

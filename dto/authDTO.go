@@ -25,11 +25,11 @@ type SocialSignInRequest struct {
 
 // AnonymousAuthResponse represents the response for anonymous authentication
 type AnonymousAuthResponse struct {
-	User          *models.User    `json:"user"`
-	Account       *models.Account `json:"account"`
-	Device        *models.Device  `json:"device"`
-	AuthToken     string          `json:"authToken"`     // JWT token
-	FirebaseToken string          `json:"firebaseToken"` // Firebase custom token
+	User          *models.User      `json:"user"`
+	Accounts      []*models.Account `json:"accounts"`
+	Device        *models.Device    `json:"device"`
+	AuthToken     string            `json:"authToken"`     // JWT token
+	FirebaseToken string            `json:"firebaseToken"` // Firebase custom token
 }
 
 // DeviceAuthRequest represents device information for authentication

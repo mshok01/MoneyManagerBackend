@@ -53,7 +53,9 @@ func GetDefaultCategories() ([]*models.Category, error) {
 	return categories, nil
 }
 
-// GetCategories retrieves all categories accessible to a user (user's categories + default categories)
+// GetCategories retrieves all categories accessible to a user using optimized queries
+// Uses two queries: one for default categories, one for user-accessible categories
+// This is more efficient than fetching all categories and filtering client-side
 func GetCategories(userID string) ([]*models.Category, error) {
 	log.Debugf("GetCategories service called for userID: %s", userID)
 
@@ -61,34 +63,16 @@ func GetCategories(userID string) ([]*models.Category, error) {
 		return nil, errors.New("user ID cannot be empty")
 	}
 
-	// Query for all active categories
-	rows, err := mmdb.GetRecordsGivenCondition(conf.TABLE_CATEGORIES, "IsActive", 1, "==")
+	// Get categories accessible to user using optimized two-query approach
+	categoryStore := stores.NewCategoryStore()
+	categories, err := categoryStore.GetUserAccessibleCategories(userID)
 	if err != nil {
 		log.Errorf("Error retrieving categories: %v", err)
 		return nil, err
 	}
 
-	// Convert list.List to []*models.Category and filter
-	var userCategories []*models.Category
-	for e := rows.Front(); e != nil; e = e.Next() {
-		cat := &models.Category{}
-		// Convert map to Category struct
-		if data, ok := e.Value.(map[string]interface{}); ok {
-			// Use JSON marshaling to convert map to struct
-			jsonData, _ := json.Marshal(data)
-			json.Unmarshal(jsonData, cat)
-
-			// Filter categories that are either:
-			// 1. Default categories (IsDefault = true)
-			// 2. Categories where user is in AccessTo list
-			if cat.IsDefault || slices.Contains(cat.AccessTo, userID) {
-				userCategories = append(userCategories, cat)
-			}
-		}
-	}
-
-	log.Debugf("Categories retrieved successfully for user %s, count: %d", userID, len(userCategories))
-	return userCategories, nil
+	log.Debugf("Categories retrieved successfully for user %s, count: %d", userID, len(categories))
+	return categories, nil
 }
 
 // CreateCategory creates a new category and stores it in Firestore
@@ -108,6 +92,9 @@ func CreateCategory(req *dto.CategoryCreateRequest) (*models.Category, error) {
 	accessTo := req.AccessTo
 	if accessTo == nil {
 		accessTo = []string{}
+		if req.CreatedBy != "" {
+			accessTo = append(accessTo, req.CreatedBy)
+		}
 	}
 
 	// Create category model
@@ -136,6 +123,109 @@ func CreateCategory(req *dto.CategoryCreateRequest) (*models.Category, error) {
 
 	log.Debugf("Category created successfully with ID: %s", categoryID)
 	return category, nil
+}
+
+// BulkCreateCategories creates multiple categories in bulk
+func BulkCreateCategories(req *dto.BulkCreateCategoriesRequest) (*dto.BulkCreateCategoriesResponse, error) {
+	log.Debugf("BulkCreateCategories service called with %d categories", len(req.Categories))
+
+	response := &dto.BulkCreateCategoriesResponse{
+		Categories: make([]*dto.CategoryCreateResponse, 0),
+		Errors:     make([]dto.BulkCreateError, 0),
+	}
+
+	categoryStore := stores.NewCategoryStore()
+	now := time.Now().UTC().UnixMilli()
+
+	for index, catReq := range req.Categories {
+		// Validate required fields
+		if catReq.Name == "" {
+			response.FailedCount++
+			response.Errors = append(response.Errors, dto.BulkCreateError{
+				Index: index,
+				Name:  catReq.Name,
+				Error: "Name is required",
+			})
+			continue
+		}
+
+		if catReq.CategoryType < 0 || catReq.CategoryType > 1 {
+			response.FailedCount++
+			response.Errors = append(response.Errors, dto.BulkCreateError{
+				Index: index,
+				Name:  catReq.Name,
+				Error: "CategoryType must be 0 (expense) or 1 (income)",
+			})
+			continue
+		}
+
+		// Generate ID if not provided
+		categoryID := catReq.ID
+		if categoryID == "" {
+			categoryID = utils.GenerateId()
+		}
+
+		// Initialize AccessTo as empty slice if not provided
+		accessTo := catReq.AccessTo
+		if accessTo == nil {
+			accessTo = []string{}
+			if catReq.CreatedBy != "" {
+				accessTo = append(accessTo, catReq.CreatedBy)
+			}
+		}
+
+		// Create category model
+		category := &models.Category{
+			ID:           categoryID,
+			Name:         catReq.Name,
+			Description:  catReq.Description,
+			Icon:         catReq.Icon,
+			Color:        catReq.Color,
+			IsActive:     1,
+			CreatedBy:    catReq.CreatedBy,
+			CreatedAt:    now,
+			UpdatedAt:    now,
+			AccessTo:     accessTo,
+			CategoryType: catReq.CategoryType,
+			IsDefault:    catReq.IsDefault,
+		}
+
+		// Save to Firestore
+		err := categoryStore.SaveCategory(category)
+		if err != nil {
+			log.Errorf("Error saving category %s: %v", categoryID, err)
+			response.FailedCount++
+			response.Errors = append(response.Errors, dto.BulkCreateError{
+				Index: index,
+				Name:  catReq.Name,
+				Error: err.Error(),
+			})
+			continue
+		}
+
+		// Add to successful responses
+		response.CreatedCount++
+		response.Categories = append(response.Categories, &dto.CategoryCreateResponse{
+			ID:           category.ID,
+			Name:         category.Name,
+			Description:  category.Description,
+			Icon:         category.Icon,
+			Color:        category.Color,
+			IsActive:     category.IsActive,
+			CreatedBy:    category.CreatedBy,
+			CreatedAt:    category.CreatedAt,
+			UpdatedAt:    category.UpdatedAt,
+			AccessTo:     category.AccessTo,
+			CategoryType: category.CategoryType,
+			IsDefault:    category.IsDefault,
+			Version:      category.Version,
+		})
+
+		log.Debugf("Category created successfully in bulk: %s", categoryID)
+	}
+
+	log.Infof("BulkCreateCategories completed: %d created, %d failed", response.CreatedCount, response.FailedCount)
+	return response, nil
 }
 
 // DeleteCategory marks a category as inactive if the user has access to it

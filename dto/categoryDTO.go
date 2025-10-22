@@ -47,3 +47,40 @@ type UpdateCategoryAccessToRequest struct {
 	UserID   string   `json:"userId" validate:"required"`
 	AccessTo []string `json:"accessTo"`
 }
+
+// BulkCreateCategoriesRequest represents a request to bulk create categories
+type BulkCreateCategoriesRequest struct {
+	Categories []CategoryCreateRequest `json:"categories" validate:"required,min=1"`
+}
+
+// BulkCreateCategoriesResponse represents the response from bulk create categories
+type BulkCreateCategoriesResponse struct {
+	CreatedCount int                       `json:"createdCount"`
+	FailedCount  int                       `json:"failedCount"`
+	Categories   []*CategoryCreateResponse `json:"categories"`
+	Errors       []BulkCreateError         `json:"errors"`
+}
+
+// CategoryCreateResponse represents a created category response
+type CategoryCreateResponse struct {
+	ID           string   `json:"id"`
+	Name         string   `json:"name"`
+	Description  string   `json:"description"`
+	Icon         string   `json:"icon"`
+	Color        string   `json:"color"`
+	IsActive     int      `json:"isActive"`
+	CreatedBy    string   `json:"createdBy"`
+	CreatedAt    int64    `json:"createdAt"`
+	UpdatedAt    int64    `json:"updatedAt"`
+	AccessTo     []string `json:"accessTo"`
+	CategoryType int      `json:"categoryType"`
+	IsDefault    bool     `json:"isDefault"`
+	Version      int      `json:"version"`
+}
+
+// BulkCreateError represents an error for a single category in bulk create
+type BulkCreateError struct {
+	Index int    `json:"index"`
+	Name  string `json:"name"`
+	Error string `json:"error"`
+}

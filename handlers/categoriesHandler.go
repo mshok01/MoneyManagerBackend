@@ -35,7 +35,7 @@ func GetCategories(c echo.Context) error {
 	log.Debugf("GetCategories handler called")
 
 	// Get user ID from context (set by JWT middleware)
-	userID, ok := c.Get("userId").(string)
+	userID, ok := c.Get("UserId").(string)
 	if !ok || userID == "" {
 		log.Errorf("User ID not found in context")
 		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "Unauthorized"})
@@ -80,6 +80,33 @@ func CreateCategory(c echo.Context) error {
 
 	log.Infof("Category created successfully: %s", category.ID)
 	return c.JSON(http.StatusCreated, category)
+}
+
+// BulkCreateCategories handles POST request to bulk create categories
+func BulkCreateCategories(c echo.Context) error {
+	log.Debugf("BulkCreateCategories handler called")
+
+	// Parse request body
+	req := new(dto.BulkCreateCategoriesRequest)
+	if err := c.Bind(req); err != nil {
+		log.Errorf("Error binding request: %v", err)
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "Invalid request body"})
+	}
+
+	// Validate request
+	if len(req.Categories) == 0 {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "Categories array cannot be empty"})
+	}
+
+	// Call service to bulk create categories
+	response, err := services.BulkCreateCategories(req)
+	if err != nil {
+		log.Errorf("Error bulk creating categories: %v", err)
+		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Failed to bulk create categories"})
+	}
+
+	log.Infof("Bulk create categories completed: %d created, %d failed", response.CreatedCount, response.FailedCount)
+	return c.JSON(http.StatusCreated, response)
 }
 
 // DeleteCategory handles DELETE request to mark a category as inactive

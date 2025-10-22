@@ -70,9 +70,6 @@ func SaveAndGetWriteResult(collection string, docId string, row interface{}) (*f
 }
 
 func Save(collection string, docId string, row interface{}) error {
-	log.Debugf("Saving to Firestore: %s", utils.JsonEncodeUnsafe(row))
-	log.Debugf("Saving to Firestore: %s", docId)
-	log.Debugf("Saving to Firestore: %s", collection)
 	if docId == "" {
 		return fmt.Errorf("docId is empty")
 	}

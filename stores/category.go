@@ -1,6 +1,7 @@
 package stores
 
 import (
+	"encoding/json"
 	"errors"
 	"sync"
 	"time"
@@ -284,4 +285,98 @@ func (cs *CategoryStore) UpdateCategoryAccessTo(categoryID string, accessTo []st
 		category.AccessTo = accessTo
 		return nil
 	})
+}
+
+// GetAllActiveCategories retrieves all active categories from Firestore
+func (cs *CategoryStore) GetAllActiveCategories() ([]*models.Category, error) {
+	log.Debugf("Retrieving all active categories")
+
+	// Query for all active categories (IsActive = 1)
+	rows, err := mmdb.GetRecordsGivenCondition(conf.TABLE_CATEGORIES, "IsActive", 1, "==")
+	if err != nil {
+		log.Errorf("Error retrieving active categories: %v", err)
+		return nil, err
+	}
+
+	// Convert list.List to []*models.Category
+	var categories []*models.Category
+	for e := rows.Front(); e != nil; e = e.Next() {
+		cat := &models.Category{}
+		// Convert map to Category struct
+		if data, ok := e.Value.(map[string]interface{}); ok {
+			// Use JSON marshaling to convert map to struct
+			jsonData, _ := json.Marshal(data)
+			json.Unmarshal(jsonData, cat)
+			categories = append(categories, cat)
+		}
+	}
+
+	log.Debugf("All active categories retrieved successfully, count: %d", len(categories))
+	return categories, nil
+}
+
+// GetUserAccessibleCategories retrieves categories accessible to a user using two optimized queries
+// Query 1: All default active categories (IsDefault = true AND IsActive = 1)
+// Query 2: All active categories where user is in AccessTo (AccessTo contains userId AND IsActive = 1)
+// Returns merged results with duplicates removed
+func (cs *CategoryStore) GetUserAccessibleCategories(userID string) ([]*models.Category, error) {
+	log.Debugf("Retrieving accessible categories for user %s", userID)
+
+	if userID == "" {
+		return nil, errors.New("user ID cannot be empty")
+	}
+
+	// Query 1: Get all default active categories
+	defaultCriteria := []mmdb.Criterion{
+		{Field: "IsDefault", Value: true, Operator: "=="},
+		{Field: "IsActive", Value: 1, Operator: "=="},
+	}
+	defaultRows, err := mmdb.GetByMultipleCriteria(conf.TABLE_CATEGORIES, defaultCriteria)
+	if err != nil {
+		log.Errorf("Error retrieving default categories: %v", err)
+		return nil, err
+	}
+
+	// Query 2: Get all active categories where user is in AccessTo
+	userRows, err := mmdb.GetRecordsGivenCondition(conf.TABLE_CATEGORIES, "AccessTo", userID, "array-contains")
+	if err != nil {
+		log.Errorf("Error retrieving user categories for %s: %v", userID, err)
+		return nil, err
+	}
+
+	// Merge results and remove duplicates using a map
+	categoryMap := make(map[string]*models.Category)
+
+	// Process default categories
+	for e := defaultRows.Front(); e != nil; e = e.Next() {
+		cat := &models.Category{}
+		if data, ok := e.Value.(map[string]interface{}); ok {
+			jsonData, _ := json.Marshal(data)
+			json.Unmarshal(jsonData, cat)
+			if cat.ID != "" {
+				categoryMap[cat.ID] = cat
+			}
+		}
+	}
+
+	// Process user categories (will overwrite duplicates, but they're the same)
+	for e := userRows.Front(); e != nil; e = e.Next() {
+		cat := &models.Category{}
+		if data, ok := e.Value.(map[string]interface{}); ok {
+			jsonData, _ := json.Marshal(data)
+			json.Unmarshal(jsonData, cat)
+			if cat.ID != "" && cat.IsActive == 1 {
+				categoryMap[cat.ID] = cat
+			}
+		}
+	}
+
+	// Convert map to slice
+	categories := make([]*models.Category, 0, len(categoryMap))
+	for _, cat := range categoryMap {
+		categories = append(categories, cat)
+	}
+
+	log.Debugf("Accessible categories for user %s retrieved successfully, count: %d", userID, len(categories))
+	return categories, nil
 }

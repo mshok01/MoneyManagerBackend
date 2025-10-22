@@ -2,9 +2,20 @@
 
 # Transaction API Test Script
 # Tests all 8 transaction endpoints
+# NOTE: All transaction endpoints now require JWT authentication (Bearer token)
+# instead of API Key authentication
 
 BASE_URL="http://localhost:8080/api/v1"
-API_KEY="60FDDA"
+
+# To get a JWT token, you need to:
+# 1. Authenticate with Firebase to get an ID token
+# 2. Pass the ID token as Bearer token in Authorization header
+#
+# For testing, you can get a token from the client app or use Firebase CLI:
+# firebase auth:export tokens.json --project=your-project-id
+#
+# Then use: JWT_TOKEN="your-firebase-id-token"
+JWT_TOKEN="${JWT_TOKEN:-}"
 
 # Colors for output
 GREEN='\033[0;32m'
@@ -27,15 +38,41 @@ print_result() {
     fi
 }
 
+# Helper function to make API calls with JWT authentication
+api_call() {
+    local method=$1
+    local endpoint=$2
+    local data=$3
+
+    if [ -z "$data" ]; then
+        curl -s -X "$method" "$BASE_URL$endpoint" \
+          -H "Content-Type: application/json" \
+          -H "Authorization: Bearer $JWT_TOKEN"
+    else
+        curl -s -X "$method" "$BASE_URL$endpoint" \
+          -H "Content-Type: application/json" \
+          -H "Authorization: Bearer $JWT_TOKEN" \
+          -d "$data"
+    fi
+}
+
 echo "=========================================="
 echo "Transaction API Tests"
 echo "=========================================="
+
+# Check if JWT token is provided
+if [ -z "$JWT_TOKEN" ]; then
+    echo -e "${RED}ERROR: JWT_TOKEN environment variable is not set${NC}"
+    echo "Please set JWT_TOKEN to a valid Firebase ID token"
+    echo "Example: export JWT_TOKEN='your-firebase-id-token'"
+    exit 1
+fi
 
 # Test 1: Add Transaction with mandatory fields
 echo -e "\n${YELLOW}Test 1: Add Transaction (Mandatory Fields)${NC}"
 RESPONSE=$(curl -s -X POST "$BASE_URL/transactions" \
   -H "Content-Type: application/json" \
-  -H "X-API-Key: $API_KEY" \
+  -H "Authorization: Bearer $JWT_TOKEN" \
   -d '{
     "categoryId": "cat_001",
     "paymentSourceId": "ps_001",
@@ -55,10 +92,7 @@ fi
 
 # Test 2: Add Transaction with optional fields
 echo -e "\n${YELLOW}Test 2: Add Transaction (With Optional Fields)${NC}"
-RESPONSE=$(curl -s -X POST "$BASE_URL/transactions" \
-  -H "Content-Type: application/json" \
-  -H "X-API-Key: $API_KEY" \
-  -d '{
+RESPONSE=$(api_call POST "/transactions" '{
     "accountId": "acc_001",
     "categoryId": "cat_002",
     "paymentSourceId": "ps_002",
@@ -81,10 +115,7 @@ fi
 
 # Test 3: Add Transaction - Missing mandatory field (categoryId)
 echo -e "\n${YELLOW}Test 3: Add Transaction - Missing CategoryID (Should Fail)${NC}"
-RESPONSE=$(curl -s -X POST "$BASE_URL/transactions" \
-  -H "Content-Type: application/json" \
-  -H "X-API-Key: $API_KEY" \
-  -d '{
+RESPONSE=$(api_call POST "/transactions" '{
     "paymentSourceId": "ps_001",
     "amount": 100,
     "type": "expense",
@@ -99,10 +130,7 @@ fi
 
 # Test 4: Add Transaction - Missing mandatory field (amount)
 echo -e "\n${YELLOW}Test 4: Add Transaction - Missing Amount (Should Fail)${NC}"
-RESPONSE=$(curl -s -X POST "$BASE_URL/transactions" \
-  -H "Content-Type: application/json" \
-  -H "X-API-Key: $API_KEY" \
-  -d '{
+RESPONSE=$(api_call POST "/transactions" '{
     "categoryId": "cat_001",
     "paymentSourceId": "ps_001",
     "type": "expense",
@@ -117,10 +145,7 @@ fi
 
 # Test 5: Update Transaction (Full Update)
 echo -e "\n${YELLOW}Test 5: Update Transaction (Full Update)${NC}"
-RESPONSE=$(curl -s -X PUT "$BASE_URL/transactions/$TRANSACTION_ID" \
-  -H "Content-Type: application/json" \
-  -H "X-API-Key: $API_KEY" \
-  -d '{
+RESPONSE=$(api_call PUT "/transactions/$TRANSACTION_ID" '{
     "createdBy": "user_001",
     "categoryId": "cat_003",
     "amount": 150.00,
@@ -135,10 +160,7 @@ fi
 
 # Test 6: Update Category ID
 echo -e "\n${YELLOW}Test 6: Update Category ID${NC}"
-RESPONSE=$(curl -s -X PATCH "$BASE_URL/transactions/$TRANSACTION_ID/categoryId" \
-  -H "Content-Type: application/json" \
-  -H "X-API-Key: $API_KEY" \
-  -d '{
+RESPONSE=$(api_call PATCH "/transactions/$TRANSACTION_ID/categoryId" '{
     "createdBy": "user_001",
     "categoryId": "cat_004"
   }')
@@ -151,10 +173,7 @@ fi
 
 # Test 7: Update Amount
 echo -e "\n${YELLOW}Test 7: Update Amount${NC}"
-RESPONSE=$(curl -s -X PATCH "$BASE_URL/transactions/$TRANSACTION_ID/amount" \
-  -H "Content-Type: application/json" \
-  -H "X-API-Key: $API_KEY" \
-  -d '{
+RESPONSE=$(api_call PATCH "/transactions/$TRANSACTION_ID/amount" '{
     "createdBy": "user_001",
     "amount": 200.00
   }')
@@ -167,10 +186,7 @@ fi
 
 # Test 8: Update Description
 echo -e "\n${YELLOW}Test 8: Update Description${NC}"
-RESPONSE=$(curl -s -X PATCH "$BASE_URL/transactions/$TRANSACTION_ID/description" \
-  -H "Content-Type: application/json" \
-  -H "X-API-Key: $API_KEY" \
-  -d '{
+RESPONSE=$(api_call PATCH "/transactions/$TRANSACTION_ID/description" '{
     "createdBy": "user_001",
     "description": "New description"
   }')
@@ -183,10 +199,7 @@ fi
 
 # Test 9: Update Type
 echo -e "\n${YELLOW}Test 9: Update Type${NC}"
-RESPONSE=$(curl -s -X PATCH "$BASE_URL/transactions/$TRANSACTION_ID/type" \
-  -H "Content-Type: application/json" \
-  -H "X-API-Key: $API_KEY" \
-  -d '{
+RESPONSE=$(api_call PATCH "/transactions/$TRANSACTION_ID/type" '{
     "createdBy": "user_001",
     "type": "income"
   }')
@@ -199,10 +212,7 @@ fi
 
 # Test 10: Update Transaction Date
 echo -e "\n${YELLOW}Test 10: Update Transaction Date${NC}"
-RESPONSE=$(curl -s -X PATCH "$BASE_URL/transactions/$TRANSACTION_ID/transactionDate" \
-  -H "Content-Type: application/json" \
-  -H "X-API-Key: $API_KEY" \
-  -d '{
+RESPONSE=$(api_call PATCH "/transactions/$TRANSACTION_ID/transactionDate" '{
     "createdBy": "user_001",
     "transactionDate": 1698000000000
   }')
@@ -215,10 +225,7 @@ fi
 
 # Test 11: Authorization Check - Update with wrong user
 echo -e "\n${YELLOW}Test 11: Authorization Check - Update with Wrong User${NC}"
-RESPONSE=$(curl -s -X PATCH "$BASE_URL/transactions/$TRANSACTION_ID/amount" \
-  -H "Content-Type: application/json" \
-  -H "X-API-Key: $API_KEY" \
-  -d '{
+RESPONSE=$(api_call PATCH "/transactions/$TRANSACTION_ID/amount" '{
     "createdBy": "user_999",
     "amount": 500.00
   }')
@@ -231,10 +238,7 @@ fi
 
 # Test 12: Delete Transaction
 echo -e "\n${YELLOW}Test 12: Delete Transaction${NC}"
-RESPONSE=$(curl -s -X DELETE "$BASE_URL/transactions/$TRANSACTION_ID" \
-  -H "Content-Type: application/json" \
-  -H "X-API-Key: $API_KEY" \
-  -d '{
+RESPONSE=$(api_call DELETE "/transactions/$TRANSACTION_ID" '{
     "createdBy": "user_001"
   }')
 
@@ -246,10 +250,7 @@ fi
 
 # Test 13: Verify Transaction is Deleted
 echo -e "\n${YELLOW}Test 13: Verify Transaction is Deleted${NC}"
-RESPONSE=$(curl -s -X PATCH "$BASE_URL/transactions/$TRANSACTION_ID/amount" \
-  -H "Content-Type: application/json" \
-  -H "X-API-Key: $API_KEY" \
-  -d '{
+RESPONSE=$(api_call PATCH "/transactions/$TRANSACTION_ID/amount" '{
     "createdBy": "user_001",
     "amount": 100.00
   }')

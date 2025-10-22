@@ -34,7 +34,7 @@ func InitFirebase() (*firebase.App, error) {
 		log.Fatalln(err)
 		return nil, err
 	}
-	log.Infof("Firebase app initialized!. projectId: %s, StorageBucket: %s", projectId, utils.GetDefaultBucketName())
+	log.Info("Firebase app initialized!")
 	return app, nil
 }
 

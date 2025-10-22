@@ -52,7 +52,9 @@ func GetDefaultPaymentSources() ([]*models.PaymentSource, error) {
 	return paymentSources, nil
 }
 
-// GetUserPaymentSources retrieves all payment sources accessible to a user (user's payment sources + default payment sources)
+// GetUserPaymentSources retrieves all payment sources accessible to a user using optimized queries
+// Uses two queries: one for default payment sources, one for user-accessible payment sources
+// This is more efficient than fetching all payment sources and filtering client-side
 func GetUserPaymentSources(userID string) ([]*models.PaymentSource, error) {
 	log.Debugf("GetUserPaymentSources service called for userID: %s", userID)
 
@@ -60,34 +62,16 @@ func GetUserPaymentSources(userID string) ([]*models.PaymentSource, error) {
 		return nil, errors.New("user ID cannot be empty")
 	}
 
-	// Query for all active payment sources
-	rows, err := mmdb.GetRecordsGivenCondition(conf.TABLE_PAYMENTSOURCES, "IsActive", 1, "==")
+	// Get payment sources accessible to user using optimized two-query approach
+	paymentSourceStore := stores.NewPaymentSourceStore()
+	paymentSources, err := paymentSourceStore.GetUserAccessiblePaymentSources(userID)
 	if err != nil {
 		log.Errorf("Error retrieving payment sources: %v", err)
 		return nil, err
 	}
 
-	// Convert list.List to []*models.PaymentSource and filter
-	var userPaymentSources []*models.PaymentSource
-	for e := rows.Front(); e != nil; e = e.Next() {
-		ps := &models.PaymentSource{}
-		// Convert map to PaymentSource struct
-		if data, ok := e.Value.(map[string]interface{}); ok {
-			// Use JSON marshaling to convert map to struct
-			jsonData, _ := json.Marshal(data)
-			json.Unmarshal(jsonData, ps)
-
-			// Filter payment sources that are either:
-			// 1. Default payment sources (IsDefault = true)
-			// 2. Payment sources where user is in AccessTo list
-			if ps.IsDefault || slices.Contains(ps.AccessTo, userID) {
-				userPaymentSources = append(userPaymentSources, ps)
-			}
-		}
-	}
-
-	log.Debugf("Payment sources retrieved successfully for user %s, count: %d", userID, len(userPaymentSources))
-	return userPaymentSources, nil
+	log.Debugf("Payment sources retrieved successfully for user %s, count: %d", userID, len(paymentSources))
+	return paymentSources, nil
 }
 
 // CreatePaymentSource creates a new payment source and stores it in Firestore
@@ -107,6 +91,9 @@ func CreatePaymentSource(req *dto.PaymentSourceCreateRequest) (*models.PaymentSo
 	accessTo := req.AccessTo
 	if accessTo == nil {
 		accessTo = []string{}
+		if req.CreatedBy != "" {
+			accessTo = append(accessTo, req.CreatedBy)
+		}
 	}
 
 	// Create payment source model
@@ -134,6 +121,95 @@ func CreatePaymentSource(req *dto.PaymentSourceCreateRequest) (*models.PaymentSo
 
 	log.Infof("Payment source %s created successfully", paymentSourceID)
 	return paymentSource, nil
+}
+
+// BulkCreatePaymentSources creates multiple payment sources in bulk
+func BulkCreatePaymentSources(req *dto.BulkCreatePaymentSourcesRequest) (*dto.BulkCreatePaymentSourcesResponse, error) {
+	log.Debugf("BulkCreatePaymentSources service called with %d payment sources", len(req.PaymentSources))
+
+	response := &dto.BulkCreatePaymentSourcesResponse{
+		PaymentSources: make([]*dto.PaymentSourceCreateResponse, 0),
+		Errors:         make([]dto.BulkCreateError, 0),
+	}
+
+	paymentSourceStore := stores.NewPaymentSourceStore()
+	now := time.Now().UTC().UnixMilli()
+
+	for index, psReq := range req.PaymentSources {
+		// Validate required fields
+		if psReq.Name == "" {
+			response.FailedCount++
+			response.Errors = append(response.Errors, dto.BulkCreateError{
+				Index: index,
+				Name:  psReq.Name,
+				Error: "Name is required",
+			})
+			continue
+		}
+
+		// Generate ID if not provided
+		paymentSourceID := psReq.ID
+		if paymentSourceID == "" {
+			paymentSourceID = utils.GenerateId()
+		}
+
+		// Initialize AccessTo as empty slice if not provided
+		accessTo := psReq.AccessTo
+		if accessTo == nil {
+			accessTo = []string{}
+			if psReq.CreatedBy != "" {
+				accessTo = append(accessTo, psReq.CreatedBy)
+			}
+		}
+
+		// Create payment source model
+		paymentSource := &models.PaymentSource{
+			ID:          paymentSourceID,
+			Name:        psReq.Name,
+			Description: psReq.Description,
+			Icon:        psReq.Icon,
+			Color:       psReq.Color,
+			IsActive:    1,
+			CreatedBy:   psReq.CreatedBy,
+			CreatedAt:   now,
+			UpdatedAt:   now,
+			AccessTo:    accessTo,
+			IsDefault:   psReq.IsDefault,
+		}
+
+		// Save to Firestore
+		err := paymentSourceStore.SavePaymentSource(paymentSource)
+		if err != nil {
+			log.Errorf("Error saving payment source %s: %v", paymentSourceID, err)
+			response.FailedCount++
+			response.Errors = append(response.Errors, dto.BulkCreateError{
+				Index: index,
+				Name:  psReq.Name,
+				Error: err.Error(),
+			})
+			continue
+		}
+
+		// Add to successful responses
+		response.CreatedCount++
+		response.PaymentSources = append(response.PaymentSources, &dto.PaymentSourceCreateResponse{
+			ID:          paymentSource.ID,
+			Name:        paymentSource.Name,
+			Description: paymentSource.Description,
+			Icon:        paymentSource.Icon,
+			Color:       paymentSource.Color,
+			IsActive:    paymentSource.IsActive,
+			CreatedBy:   paymentSource.CreatedBy,
+			CreatedAt:   paymentSource.CreatedAt,
+			UpdatedAt:   paymentSource.UpdatedAt,
+			AccessTo:    paymentSource.AccessTo,
+			IsDefault:   paymentSource.IsDefault,
+			Version:     paymentSource.Version,
+		})
+	}
+
+	log.Infof("Bulk create payment sources completed: %d created, %d failed", response.CreatedCount, response.FailedCount)
+	return response, nil
 }
 
 // DeletePaymentSource marks a payment source as inactive if the user has access to it
@@ -327,5 +403,43 @@ func UpdatePaymentSourceAccessTo(paymentSourceID string, userID string, accessTo
 	}
 
 	log.Infof("Payment source %s accessTo updated successfully", paymentSourceID)
+	return updatedPaymentSource, nil
+}
+
+// UpdatePaymentSource updates multiple fields of a payment source at once
+func UpdatePaymentSource(paymentSourceID string, userID string, req *dto.UpdatePaymentSourceRequest) (*models.PaymentSource, error) {
+	log.Debugf("UpdatePaymentSource service called with paymentSourceID: %s, userID: %s", paymentSourceID, userID)
+
+	// Get the payment source store
+	paymentSourceStore := stores.NewPaymentSourceStore()
+
+	// Retrieve the payment source
+	paymentSource, err := paymentSourceStore.GetPaymentSource(paymentSourceID)
+	if err != nil {
+		log.Errorf("Error retrieving payment source %s: %v", paymentSourceID, err)
+		return nil, err
+	}
+
+	// Verify if user is in accessTo list
+	if !slices.Contains(paymentSource.AccessTo, userID) {
+		log.Warnf("User %s does not have access to payment source %s", userID, paymentSourceID)
+		return nil, errors.New("user does not have access to this payment source")
+	}
+
+	// Update using store method
+	updatedPaymentSource, err := paymentSourceStore.UpdatePaymentSourceFields(
+		paymentSourceID,
+		req.Name,
+		req.Description,
+		req.Icon,
+		req.Color,
+		req.AccessTo,
+	)
+	if err != nil {
+		log.Errorf("Error updating payment source: %v", err)
+		return nil, err
+	}
+
+	log.Infof("Payment source %s updated successfully", paymentSourceID)
 	return updatedPaymentSource, nil
 }

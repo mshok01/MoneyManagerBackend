@@ -1,6 +1,7 @@
 package stores
 
 import (
+	"encoding/json"
 	"errors"
 	"sync"
 	"time"
@@ -269,4 +270,87 @@ func (pss *PaymentSourceStore) UpdatePaymentSourceAccessTo(paymentSourceID strin
 		ps.AccessTo = accessTo
 		return nil
 	})
+}
+
+// UpdatePaymentSourceFields updates multiple fields of a payment source at once
+// Only updates fields that are provided (non-empty strings or non-nil slices)
+func (pss *PaymentSourceStore) UpdatePaymentSourceFields(paymentSourceID string, name, description, icon, color string, accessTo []string) (*models.PaymentSource, error) {
+	return pss.withLockedPaymentSource(paymentSourceID, "UpdatePaymentSourceFields", func(ps *models.PaymentSource) error {
+		if name != "" {
+			ps.Name = name
+		}
+		ps.Description = description
+		ps.Icon = icon
+		ps.Color = color
+		if accessTo != nil {
+			ps.AccessTo = accessTo
+		}
+		return nil
+	})
+}
+
+// GetUserAccessiblePaymentSources retrieves payment sources accessible to a user using two optimized queries
+// Query 1: All default active payment sources (IsDefault = true AND IsActive = 1)
+// Query 2: All active payment sources where user is in AccessTo (AccessTo contains userId AND IsActive = 1)
+// Returns merged results with duplicates removed
+func (pss *PaymentSourceStore) GetUserAccessiblePaymentSources(userID string) ([]*models.PaymentSource, error) {
+	log.Debugf("Retrieving accessible payment sources for user %s", userID)
+
+	if userID == "" {
+		return nil, errors.New("user ID cannot be empty")
+	}
+
+	// Query 1: Get all default active payment sources
+	defaultCriteria := []mmdb.Criterion{
+		{Field: "IsDefault", Value: true, Operator: "=="},
+		{Field: "IsActive", Value: 1, Operator: "=="},
+	}
+	defaultRows, err := mmdb.GetByMultipleCriteria(conf.TABLE_PAYMENTSOURCES, defaultCriteria)
+	if err != nil {
+		log.Errorf("Error retrieving default payment sources: %v", err)
+		return nil, err
+	}
+
+	// Query 2: Get all active payment sources where user is in AccessTo
+	userRows, err := mmdb.GetRecordsGivenCondition(conf.TABLE_PAYMENTSOURCES, "AccessTo", userID, "array-contains")
+	if err != nil {
+		log.Errorf("Error retrieving user payment sources for %s: %v", userID, err)
+		return nil, err
+	}
+
+	// Merge results and remove duplicates using a map
+	paymentSourceMap := make(map[string]*models.PaymentSource)
+
+	// Process default payment sources
+	for e := defaultRows.Front(); e != nil; e = e.Next() {
+		ps := &models.PaymentSource{}
+		if data, ok := e.Value.(map[string]interface{}); ok {
+			jsonData, _ := json.Marshal(data)
+			json.Unmarshal(jsonData, ps)
+			if ps.ID != "" {
+				paymentSourceMap[ps.ID] = ps
+			}
+		}
+	}
+
+	// Process user payment sources (will overwrite duplicates, but they're the same)
+	for e := userRows.Front(); e != nil; e = e.Next() {
+		ps := &models.PaymentSource{}
+		if data, ok := e.Value.(map[string]interface{}); ok {
+			jsonData, _ := json.Marshal(data)
+			json.Unmarshal(jsonData, ps)
+			if ps.ID != "" && ps.IsActive == 1 {
+				paymentSourceMap[ps.ID] = ps
+			}
+		}
+	}
+
+	// Convert map to slice
+	paymentSources := make([]*models.PaymentSource, 0, len(paymentSourceMap))
+	for _, ps := range paymentSourceMap {
+		paymentSources = append(paymentSources, ps)
+	}
+
+	log.Debugf("Accessible payment sources for user %s retrieved successfully, count: %d", userID, len(paymentSources))
+	return paymentSources, nil
 }

@@ -47,3 +47,41 @@ type UpdatePaymentSourceAccessToRequest struct {
 	AccessTo []string `json:"accessTo"`
 }
 
+// UpdatePaymentSourceRequest represents a request to update all payment source fields
+type UpdatePaymentSourceRequest struct {
+	UserID      string   `json:"userId" validate:"required"`
+	Name        string   `json:"name"`
+	Description string   `json:"description"`
+	Icon        string   `json:"icon"`
+	Color       string   `json:"color"`
+	AccessTo    []string `json:"accessTo"`
+}
+
+// BulkCreatePaymentSourcesRequest represents a request to bulk create payment sources
+type BulkCreatePaymentSourcesRequest struct {
+	PaymentSources []PaymentSourceCreateRequest `json:"paymentSources" validate:"required,min=1"`
+}
+
+// BulkCreatePaymentSourcesResponse represents the response from bulk create payment sources
+type BulkCreatePaymentSourcesResponse struct {
+	CreatedCount   int                            `json:"createdCount"`
+	FailedCount    int                            `json:"failedCount"`
+	PaymentSources []*PaymentSourceCreateResponse `json:"paymentSources"`
+	Errors         []BulkCreateError              `json:"errors"`
+}
+
+// PaymentSourceCreateResponse represents a created payment source response
+type PaymentSourceCreateResponse struct {
+	ID          string   `json:"id"`
+	Name        string   `json:"name"`
+	Description string   `json:"description"`
+	Icon        string   `json:"icon"`
+	Color       string   `json:"color"`
+	IsActive    int      `json:"isActive"`
+	CreatedBy   string   `json:"createdBy"`
+	CreatedAt   int64    `json:"createdAt"`
+	UpdatedAt   int64    `json:"updatedAt"`
+	AccessTo    []string `json:"accessTo"`
+	IsDefault   bool     `json:"isDefault"`
+	Version     int      `json:"version"`
+}

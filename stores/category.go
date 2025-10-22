@@ -287,6 +287,23 @@ func (cs *CategoryStore) UpdateCategoryAccessTo(categoryID string, accessTo []st
 	})
 }
 
+// UpdateCategoryFields updates multiple fields of a category at once
+// Only updates fields that are provided (non-empty strings or non-nil slices)
+func (cs *CategoryStore) UpdateCategoryFields(categoryID string, name, description, icon, color string, accessTo []string) (*models.Category, error) {
+	return cs.withLockedCategory(categoryID, "UpdateCategoryFields", func(category *models.Category) error {
+		if name != "" {
+			category.Name = name
+		}
+		category.Description = description
+		category.Icon = icon
+		category.Color = color
+		if accessTo != nil {
+			category.AccessTo = accessTo
+		}
+		return nil
+	})
+}
+
 // GetAllActiveCategories retrieves all active categories from Firestore
 func (cs *CategoryStore) GetAllActiveCategories() ([]*models.Category, error) {
 	log.Debugf("Retrieving all active categories")

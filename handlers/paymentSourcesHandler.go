@@ -35,7 +35,7 @@ func GetUserPaymentSources(c echo.Context) error {
 	log.Debugf("GetUserPaymentSources handler called")
 
 	// Get user ID from context (set by JWT middleware)
-	userID, ok := c.Get("userId").(string)
+	userID, ok := c.Get("UserId").(string)
 	if !ok || userID == "" {
 		log.Errorf("User ID not found in context")
 		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "Unauthorized"})
@@ -77,6 +77,33 @@ func CreatePaymentSource(c echo.Context) error {
 
 	log.Infof("Payment source created successfully with ID: %s", paymentSource.ID)
 	return c.JSON(http.StatusCreated, paymentSource)
+}
+
+// BulkCreatePaymentSources handles POST request to bulk create payment sources
+func BulkCreatePaymentSources(c echo.Context) error {
+	log.Debugf("BulkCreatePaymentSources handler called")
+
+	// Parse request body
+	req := new(dto.BulkCreatePaymentSourcesRequest)
+	if err := c.Bind(req); err != nil {
+		log.Errorf("Error binding request: %v", err)
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "Invalid request body"})
+	}
+
+	// Validate request
+	if len(req.PaymentSources) == 0 {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "PaymentSources array cannot be empty"})
+	}
+
+	// Call service to bulk create payment sources
+	response, err := services.BulkCreatePaymentSources(req)
+	if err != nil {
+		log.Errorf("Error bulk creating payment sources: %v", err)
+		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Failed to bulk create payment sources"})
+	}
+
+	log.Infof("Bulk create payment sources completed: %d created, %d failed", response.CreatedCount, response.FailedCount)
+	return c.JSON(http.StatusCreated, response)
 }
 
 // DeletePaymentSource handles DELETE request to delete a payment source
@@ -271,5 +298,37 @@ func UpdatePaymentSourceAccessTo(c echo.Context) error {
 	}
 
 	log.Infof("Payment source %s accessTo updated successfully", paymentSourceID)
+	return c.JSON(http.StatusOK, paymentSource)
+}
+
+// UpdatePaymentSource handles PUT request to update all payment source fields
+func UpdatePaymentSource(c echo.Context) error {
+	log.Debugf("UpdatePaymentSource handler called")
+
+	paymentSourceID := c.Param("id")
+	if paymentSourceID == "" {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "Payment source ID is required"})
+	}
+
+	// Parse request body
+	req := new(dto.UpdatePaymentSourceRequest)
+	if err := c.Bind(req); err != nil {
+		log.Errorf("Error binding request: %v", err)
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "Invalid request body"})
+	}
+
+	// Validate required fields
+	if req.UserID == "" {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "UserID is required"})
+	}
+
+	// Call service to update payment source
+	paymentSource, err := services.UpdatePaymentSource(paymentSourceID, req.UserID, req)
+	if err != nil {
+		log.Errorf("Error updating payment source: %v", err)
+		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+	}
+
+	log.Infof("Payment source %s updated successfully", paymentSourceID)
 	return c.JSON(http.StatusOK, paymentSource)
 }

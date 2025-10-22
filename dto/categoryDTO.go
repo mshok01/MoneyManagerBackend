@@ -48,6 +48,16 @@ type UpdateCategoryAccessToRequest struct {
 	AccessTo []string `json:"accessTo"`
 }
 
+// UpdateCategoryRequest represents a request to update all category fields
+type UpdateCategoryRequest struct {
+	UserID      string   `json:"userId" validate:"required"`
+	Name        string   `json:"name"`
+	Description string   `json:"description"`
+	Icon        string   `json:"icon"`
+	Color       string   `json:"color"`
+	AccessTo    []string `json:"accessTo"`
+}
+
 // BulkCreateCategoriesRequest represents a request to bulk create categories
 type BulkCreateCategoriesRequest struct {
 	Categories []CategoryCreateRequest `json:"categories" validate:"required,min=1"`

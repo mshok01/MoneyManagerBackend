@@ -407,3 +407,38 @@ func UpdateCategoryAccessTo(categoryID string, userID string, accessTo []string)
 	log.Infof("Category %s accessTo updated by user %s", categoryID, userID)
 	return updatedCategory, nil
 }
+
+// UpdateCategory updates multiple fields of a category at once
+func UpdateCategory(categoryID string, userID string, req *dto.UpdateCategoryRequest) (*models.Category, error) {
+	log.Debugf("UpdateCategory service called with categoryID: %s, userID: %s", categoryID, userID)
+
+	// Verify user access
+	categoryStore := stores.NewCategoryStore()
+	category, err := categoryStore.GetCategory(categoryID)
+	if err != nil {
+		log.Errorf("Error retrieving category %s: %v", categoryID, err)
+		return nil, err
+	}
+
+	if !slices.Contains(category.AccessTo, userID) {
+		log.Warnf("User %s does not have access to category %s", userID, categoryID)
+		return nil, errors.New("user does not have access to this category")
+	}
+
+	// Update using store method
+	updatedCategory, err := categoryStore.UpdateCategoryFields(
+		categoryID,
+		req.Name,
+		req.Description,
+		req.Icon,
+		req.Color,
+		req.AccessTo,
+	)
+	if err != nil {
+		log.Errorf("Error updating category: %v", err)
+		return nil, err
+	}
+
+	log.Infof("Category %s updated by user %s", categoryID, userID)
+	return updatedCategory, nil
+}

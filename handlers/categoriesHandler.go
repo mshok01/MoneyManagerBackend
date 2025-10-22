@@ -307,3 +307,35 @@ func UpdateCategoryAccessTo(c echo.Context) error {
 	log.Infof("Category accessTo updated successfully: %s", category.ID)
 	return c.JSON(http.StatusOK, category)
 }
+
+// UpdateCategory handles PUT request to update all category fields
+func UpdateCategory(c echo.Context) error {
+	log.Debugf("UpdateCategory handler called")
+
+	categoryID := c.Param("id")
+	if categoryID == "" {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "Category ID is required"})
+	}
+
+	req := new(dto.UpdateCategoryRequest)
+	if err := c.Bind(req); err != nil {
+		log.Errorf("Error binding request: %v", err)
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "Invalid request body"})
+	}
+
+	if req.UserID == "" {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "User ID is required"})
+	}
+
+	category, err := services.UpdateCategory(categoryID, req.UserID, req)
+	if err != nil {
+		log.Errorf("Error updating category: %v", err)
+		if err.Error() == "user does not have access to this category" {
+			return c.JSON(http.StatusForbidden, map[string]string{"error": err.Error()})
+		}
+		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Failed to update category"})
+	}
+
+	log.Infof("Category updated successfully: %s", category.ID)
+	return c.JSON(http.StatusOK, category)
+}

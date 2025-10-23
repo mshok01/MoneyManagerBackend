@@ -6,9 +6,12 @@ http://localhost:8080/api/v1/users
 ```
 
 ## Authentication
+All endpoints (except `/ping`) require JWT authentication via Bearer token:
 ```
-X-API-Key: 60FDDA
+Authorization: Bearer <firebase-id-token>
 ```
+
+**Note:** The `/ping` endpoint is public and requires no authentication.
 
 ---
 

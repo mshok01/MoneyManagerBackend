@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/moneymanager/moneymanager-backend/dto"
+	authMiddleware "github.com/moneymanager/moneymanager-backend/middleware"
 	"github.com/moneymanager/moneymanager-backend/models"
 	"github.com/moneymanager/moneymanager-backend/stores"
 	"github.com/moneymanager/moneymanager-backend/utils"
@@ -140,6 +141,7 @@ func UpdateUser(userID string, req *dto.UpdateUserRequest) (*models.User, error)
 }
 
 // DeleteUser permanently deletes a user from Firestore
+// First deletes the user from Firebase Auth, then removes user details from Firestore
 func DeleteUser(userID string) error {
 	log.Debugf("DeleteUser service called for user ID: %s", userID)
 
@@ -148,9 +150,29 @@ func DeleteUser(userID string) error {
 	}
 
 	userStore := stores.NewUserStore()
-	err := userStore.DeleteUser(userID)
+
+	// Get user to retrieve Firebase UID
+	user, err := userStore.GetUser(userID)
 	if err != nil {
-		log.Errorf("Error deleting user: %v", err)
+		log.Errorf("Error retrieving user: %v", err)
+		return err
+	}
+
+	if user.FirebaseUID == "" {
+		return errors.New("user Firebase UID is empty, cannot delete from Firebase Auth")
+	}
+
+	// Delete user from Firebase Auth first
+	err = authMiddleware.DeleteUser(user.FirebaseUID)
+	if err != nil {
+		log.Errorf("Error deleting user from Firebase Auth: %v", err)
+		return err
+	}
+
+	// If Firebase Auth deletion succeeds, delete user details from Firestore
+	err = userStore.DeleteUser(userID)
+	if err != nil {
+		log.Errorf("Error deleting user from Firestore: %v", err)
 		return err
 	}
 

@@ -1,7 +1,7 @@
 # User API Documentation
 
 ## Overview
-Complete API reference for all user-related endpoints. All endpoints require API key authentication via `X-API-Key` header.
+Complete API reference for all user-related endpoints. All endpoints (except `/ping`) require JWT authentication via Bearer token.
 
 ## Base URL
 ```
@@ -9,10 +9,12 @@ http://localhost:8080/api/v1/users
 ```
 
 ## Authentication
-All endpoints require the `X-API-Key` header:
+All endpoints (except `/ping`) require JWT authentication via Bearer token:
 ```
-X-API-Key: 60FDDA
+Authorization: Bearer <firebase-id-token>
 ```
+
+**Note:** The `/ping` endpoint is public and requires no authentication.
 
 ---
 
@@ -37,7 +39,7 @@ X-API-Key: 60FDDA
 ```bash
 curl -X POST "http://localhost:8080/api/v1/users" \
   -H "Content-Type: application/json" \
-  -H "X-API-Key: 60FDDA" \
+  -H "Authorization: Bearer <firebase-id-token>" \
   -d '{
     "name": "John Doe",
     "currencyCode": "USD",
@@ -75,7 +77,7 @@ curl -X POST "http://localhost:8080/api/v1/users" \
 **Request Example:**
 ```bash
 curl -X GET "http://localhost:8080/api/v1/users/user_abc123" \
-  -H "X-API-Key: 60FDDA"
+  -H "Authorization: Bearer <firebase-id-token>"
 ```
 
 **Response (200 OK):** User object
@@ -100,7 +102,7 @@ curl -X GET "http://localhost:8080/api/v1/users/user_abc123" \
 ```bash
 curl -X PUT "http://localhost:8080/api/v1/users/user_abc123" \
   -H "Content-Type: application/json" \
-  -H "X-API-Key: 60FDDA" \
+  -H "Authorization: Bearer <firebase-id-token>" \
   -d '{
     "name": "Jane Doe",
     "email": "jane@example.com",

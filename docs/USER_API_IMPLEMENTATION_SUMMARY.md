@@ -50,18 +50,18 @@ Implemented 9 HTTP request handlers:
 - `UpdateUserFirebaseUID()` - PATCH handler
 
 #### 5. Routes (`server.go`) - MODIFIED
-Registered 9 endpoints with API key authentication:
+Registered 9 endpoints with JWT authentication:
 ```go
 users.GET("/ping", handlers.UsersPing)
-users.POST("", handlers.CreateUser, authMiddleware.APIKeyAuth)
-users.GET("/:id", handlers.GetUser, authMiddleware.APIKeyAuth)
-users.PUT("/:id", handlers.UpdateUser, authMiddleware.APIKeyAuth)
-users.DELETE("/:id", handlers.DeleteUser, authMiddleware.APIKeyAuth)
-users.PATCH("/:id/name", handlers.UpdateUserName, authMiddleware.APIKeyAuth)
-users.PATCH("/:id/email", handlers.UpdateUserEmail, authMiddleware.APIKeyAuth)
-users.PATCH("/:id/profilePic", handlers.UpdateUserProfilePic, authMiddleware.APIKeyAuth)
-users.PATCH("/:id/currency", handlers.UpdateUserCurrency, authMiddleware.APIKeyAuth)
-users.PATCH("/:id/firebaseUID", handlers.UpdateUserFirebaseUID, authMiddleware.APIKeyAuth)
+users.POST("", handlers.CreateUser, authMiddleware.JWTAuth)
+users.GET("/:id", handlers.GetUser, authMiddleware.JWTAuth)
+users.PUT("/:id", handlers.UpdateUser, authMiddleware.JWTAuth)
+users.DELETE("/:id", handlers.DeleteUser, authMiddleware.JWTAuth)
+users.PATCH("/:id/name", handlers.UpdateUserName, authMiddleware.JWTAuth)
+users.PATCH("/:id/email", handlers.UpdateUserEmail, authMiddleware.JWTAuth)
+users.PATCH("/:id/profilePic", handlers.UpdateUserProfilePic, authMiddleware.JWTAuth)
+users.PATCH("/:id/currency", handlers.UpdateUserCurrency, authMiddleware.JWTAuth)
+users.PATCH("/:id/firebaseUID", handlers.UpdateUserFirebaseUID, authMiddleware.JWTAuth)
 ```
 
 #### 6. Documentation (`docs/USER_API.md`) - NEW

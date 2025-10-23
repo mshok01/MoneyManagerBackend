@@ -1,10 +1,9 @@
 #!/bin/bash
 
 # User API Test Script
-# Tests all user-related endpoints
+# Tests all user-related endpoints with JWT authentication
 
 BASE_URL="http://localhost:8080/api/v1/users"
-API_KEY="60FDDA"
 
 # Colors for output
 GREEN='\033[0;32m'
@@ -15,6 +14,16 @@ NC='\033[0m' # No Color
 # Test counter
 TESTS_PASSED=0
 TESTS_FAILED=0
+
+# Check if JWT token is provided
+if [ -z "$JWT_TOKEN" ]; then
+    echo -e "${RED}ERROR: JWT_TOKEN environment variable is not set${NC}"
+    echo "Please set JWT_TOKEN to a valid Firebase ID token"
+    echo "Example: export JWT_TOKEN='your-firebase-id-token'"
+    echo ""
+    echo "Note: The /ping endpoint can be tested without authentication"
+    exit 1
+fi
 
 # Helper function to print test results
 print_result() {
@@ -28,14 +37,13 @@ print_result() {
 }
 
 echo "=========================================="
-echo "User API Test Suite"
+echo "User API Test Suite (JWT Authentication)"
 echo "=========================================="
 echo ""
 
-# Test 1: Health check (ping)
+# Test 1: Health check (ping) - No authentication required
 echo -e "${YELLOW}Test 1: Health Check (Ping)${NC}"
-RESPONSE=$(curl -s -X GET "$BASE_URL/ping" \
-  -H "X-API-Key: $API_KEY")
+RESPONSE=$(curl -s -X GET "$BASE_URL/ping")
 echo "Response: $RESPONSE"
 [[ $RESPONSE == *"pong"* ]] && print_result 0 "Ping endpoint" || print_result 1 "Ping endpoint"
 echo ""
@@ -44,7 +52,7 @@ echo ""
 echo -e "${YELLOW}Test 2: Create User (All Fields)${NC}"
 CREATE_RESPONSE=$(curl -s -X POST "$BASE_URL" \
   -H "Content-Type: application/json" \
-  -H "X-API-Key: $API_KEY" \
+  -H "Authorization: Bearer $JWT_TOKEN" \
   -d '{
     "name": "John Doe",
     "currencyCode": "USD",
@@ -63,7 +71,7 @@ echo ""
 echo -e "${YELLOW}Test 3: Create User (Mandatory Fields Only - No Email)${NC}"
 CREATE_RESPONSE2=$(curl -s -X POST "$BASE_URL" \
   -H "Content-Type: application/json" \
-  -H "X-API-Key: $API_KEY" \
+  -H "Authorization: Bearer $JWT_TOKEN" \
   -d '{
     "name": "Jane Smith",
     "currencyCode": "EUR",
@@ -78,7 +86,7 @@ echo ""
 # Test 4: Get user
 echo -e "${YELLOW}Test 4: Get User${NC}"
 GET_RESPONSE=$(curl -s -X GET "$BASE_URL/$USER_ID" \
-  -H "X-API-Key: $API_KEY")
+  -H "Authorization: Bearer $JWT_TOKEN")
 echo "Response: $GET_RESPONSE"
 [[ $GET_RESPONSE == *"$USER_ID"* ]] && print_result 0 "Get user" || print_result 1 "Get user"
 echo ""
@@ -87,7 +95,7 @@ echo ""
 echo -e "${YELLOW}Test 5: Update User (Full Update)${NC}"
 UPDATE_RESPONSE=$(curl -s -X PUT "$BASE_URL/$USER_ID" \
   -H "Content-Type: application/json" \
-  -H "X-API-Key: $API_KEY" \
+  -H "Authorization: Bearer $JWT_TOKEN" \
   -d '{
     "name": "John Updated",
     "email": "john.updated@example.com",
@@ -101,7 +109,7 @@ echo ""
 echo -e "${YELLOW}Test 6: Update User Name${NC}"
 UPDATE_NAME=$(curl -s -X PATCH "$BASE_URL/$USER_ID/name" \
   -H "Content-Type: application/json" \
-  -H "X-API-Key: $API_KEY" \
+  -H "Authorization: Bearer $JWT_TOKEN" \
   -d '{
     "name": "John Doe Updated"
   }')
@@ -113,7 +121,7 @@ echo ""
 echo -e "${YELLOW}Test 7: Update User Email${NC}"
 UPDATE_EMAIL=$(curl -s -X PATCH "$BASE_URL/$USER_ID/email" \
   -H "Content-Type: application/json" \
-  -H "X-API-Key: $API_KEY" \
+  -H "Authorization: Bearer $JWT_TOKEN" \
   -d '{
     "email": "newemail@example.com"
   }')
@@ -125,7 +133,7 @@ echo ""
 echo -e "${YELLOW}Test 8: Update User Profile Picture${NC}"
 UPDATE_PIC=$(curl -s -X PATCH "$BASE_URL/$USER_ID/profilePic" \
   -H "Content-Type: application/json" \
-  -H "X-API-Key: $API_KEY" \
+  -H "Authorization: Bearer $JWT_TOKEN" \
   -d '{
     "profilePic": "https://example.com/newpic.jpg"
   }')
@@ -137,7 +145,7 @@ echo ""
 echo -e "${YELLOW}Test 9: Update User Currency${NC}"
 UPDATE_CURRENCY=$(curl -s -X PATCH "$BASE_URL/$USER_ID/currency" \
   -H "Content-Type: application/json" \
-  -H "X-API-Key: $API_KEY" \
+  -H "Authorization: Bearer $JWT_TOKEN" \
   -d '{
     "currencyCode": "JPY",
     "currencyName": "Japanese Yen"
@@ -150,7 +158,7 @@ echo ""
 echo -e "${YELLOW}Test 10: Update User Firebase UID${NC}"
 UPDATE_FIREBASE=$(curl -s -X PATCH "$BASE_URL/$USER_ID/firebaseUID" \
   -H "Content-Type: application/json" \
-  -H "X-API-Key: $API_KEY" \
+  -H "Authorization: Bearer $JWT_TOKEN" \
   -d '{
     "firebaseUID": "new_firebase_uid_789"
   }')
@@ -162,7 +170,7 @@ echo ""
 echo -e "${YELLOW}Test 11: Validation - Missing CurrencyCode${NC}"
 VALIDATION_RESPONSE=$(curl -s -X POST "$BASE_URL" \
   -H "Content-Type: application/json" \
-  -H "X-API-Key: $API_KEY" \
+  -H "Authorization: Bearer $JWT_TOKEN" \
   -d '{
     "name": "Test User",
     "firebaseUID": "firebase_uid_test"
@@ -174,7 +182,7 @@ echo ""
 # Test 12: Delete user
 echo -e "${YELLOW}Test 12: Delete User${NC}"
 DELETE_RESPONSE=$(curl -s -X DELETE "$BASE_URL/$USER_ID2" \
-  -H "X-API-Key: $API_KEY")
+  -H "Authorization: Bearer $JWT_TOKEN")
 echo "Response: $DELETE_RESPONSE"
 [[ $DELETE_RESPONSE == *"deleted successfully"* ]] && print_result 0 "Delete user" || print_result 1 "Delete user"
 echo ""
@@ -182,7 +190,7 @@ echo ""
 # Test 13: Verify deletion
 echo -e "${YELLOW}Test 13: Verify User Deletion${NC}"
 VERIFY_RESPONSE=$(curl -s -X GET "$BASE_URL/$USER_ID2" \
-  -H "X-API-Key: $API_KEY")
+  -H "Authorization: Bearer $JWT_TOKEN")
 echo "Response: $VERIFY_RESPONSE"
 [[ $VERIFY_RESPONSE == *"error"* ]] && print_result 0 "Verify user deletion" || print_result 1 "Verify user deletion"
 echo ""

@@ -132,6 +132,7 @@ func DeleteUser(uid string) error {
 }
 
 func JWTAuth(next echo.HandlerFunc) echo.HandlerFunc {
+	log.Debugf("JWTAuth middleware called")
 	return func(c echo.Context) error {
 		// Extract Bearer token from Authorization header
 		authHeader := c.Request().Header.Get("Authorization")

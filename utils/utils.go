@@ -1,6 +1,7 @@
 package utils
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/hex"
@@ -283,14 +284,16 @@ func GetUtilPath() string {
 func GetFirebaseCredentialFile(configFilePath string) string {
 	log.Info("GetFirebaseCredentialFile: " + configFilePath)
 
-	cmdCommand := "gcloud secrets versions access latest --secret=FIREBASE_CREDENTIAL > " + configFilePath
+	cmdCommand := "gcloud secrets versions access latest --secret=FIREBASE_CREDENTIAL --project=" + GetFirebaseProjectId() + " > " + configFilePath
 	log.Info("cmdCommand: " + cmdCommand)
 
 	cmd := exec.Command("bash", "-c", cmdCommand)
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
 	stdout, err1 := cmd.Output()
 
 	if err1 != nil {
-		log.Error(err1.Error())
+		log.Errorf("Command execution failed. Error: %v, Stderr: %s", err1, stderr.String())
 		return err1.Error()
 	}
 

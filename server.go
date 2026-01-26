@@ -176,7 +176,7 @@ func main() {
 	paymentSources.GET("/default", handlers.GetDefaultPaymentSources, authMiddleware.APIKeyAuth)
 	paymentSources.GET("", handlers.GetUserPaymentSources, authMiddleware.JWTAuth)
 	paymentSources.POST("", handlers.CreatePaymentSource, authMiddleware.JWTAuth)
-	paymentSources.POST("/bulk", handlers.BulkCreatePaymentSources, authMiddleware.JWTAuth)
+	paymentSources.POST("/bulk", handlers.BulkCreatePaymentSources, authMiddleware.APIKeyAuth)
 	paymentSources.PUT("/:id", handlers.UpdatePaymentSource, authMiddleware.JWTAuth)
 	paymentSources.DELETE("/:id", handlers.DeletePaymentSource, authMiddleware.JWTAuth)
 	paymentSources.PATCH("/:id/name", handlers.UpdatePaymentSourceName, authMiddleware.JWTAuth)
